@@ -13,10 +13,15 @@ const {
   closeDestinations,
 } = useDestinationSheet()
 
+const currentSpace = computed(() => String(route.meta.space ?? 'folder'))
+const spaceClass = computed(() => `app-frame--${currentSpace.value}`)
+const viewKey = computed(() => String(route.matched[0]?.name ?? route.name ?? route.path))
+const dockTheme = computed(() => (currentSpace.value === 'jiangxi' ? 'jiangxi' : 'folder'))
+
 const activeTab = computed<DockTab>(() => {
   if (isDestinationSheetOpen.value) return 'destinations'
-  if (route.name === 'jiangxi') return 'trip'
-  if (route.name === 'us') return 'us'
+  if (currentSpace.value === 'jiangxi') return 'guide'
+  if (currentSpace.value === 'us') return 'us'
   return 'travel'
 })
 
@@ -28,7 +33,7 @@ function handleNavigation(tab: DockTab) {
     return
   }
 
-  const target = tab === 'trip' ? '/jiangxi' : tab === 'us' ? '/us' : '/'
+  const target = tab === 'guide' ? '/jiangxi' : tab === 'us' ? '/us' : '/'
   if (route.path !== target) void router.push(target)
 }
 
@@ -39,18 +44,18 @@ watch(
 </script>
 
 <template>
-  <div class="app-frame">
+  <div class="app-frame" :class="spaceClass">
     <a class="skip-link" href="#main-content">跳到主要内容</a>
 
     <main id="main-content" class="app-main">
       <RouterView v-slot="{ Component }">
         <Transition name="page" mode="out-in">
-          <component :is="Component" :key="route.name" />
+          <component :is="Component" :key="viewKey" />
         </Transition>
       </RouterView>
     </main>
 
-    <BottomDock :active="activeTab" @navigate="handleNavigation" />
+    <BottomDock :active="activeTab" :theme="dockTheme" @navigate="handleNavigation" />
     <DestinationSheet :open="isDestinationSheetOpen" />
   </div>
 </template>

@@ -186,3 +186,41 @@ svg {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Jiangxi is a separate trip space inside the same app shell. */
+.app-frame--jiangxi {
+  background:
+    radial-gradient(circle at 88% 6%, rgba(49, 93, 130, 0.12), transparent 19rem),
+    radial-gradient(circle at 7% 42%, rgba(126, 157, 150, 0.17), transparent 22rem),
+    radial-gradient(circle at 94% 82%, rgba(232, 221, 209, 0.72), transparent 20rem),
+    #f3f0e8;
+}
+
+.app-frame--jiangxi .app-main {
+  background-image:
+    linear-gradient(118deg, transparent 49.9%, rgba(49, 93, 130, 0.018) 50%, transparent 50.1%),
+    linear-gradient(27deg, transparent 69.9%, rgba(49, 93, 130, 0.014) 70%, transparent 70.1%);
+  background-size: 220px 180px, 310px 250px;
+}
+
+.space-view {
+  width: 100%;
+  min-width: 0;
+}
+
+.space-page-enter-active,
+.space-page-leave-active {
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.space-page-enter-from {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+.space-page-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}

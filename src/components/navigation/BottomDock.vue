@@ -1,9 +1,16 @@
 <script setup lang="ts">
-export type DockTab = 'travel' | 'destinations' | 'trip' | 'us'
+export type DockTab = 'travel' | 'destinations' | 'guide' | 'us'
+export type DockTheme = 'folder' | 'jiangxi'
 
-defineProps<{
-  active: DockTab
-}>()
+withDefaults(
+  defineProps<{
+    active: DockTab
+    theme?: DockTheme
+  }>(),
+  {
+    theme: 'folder',
+  },
+)
 
 defineEmits<{
   navigate: [tab: DockTab]
@@ -12,13 +19,13 @@ defineEmits<{
 const items: { id: DockTab; label: string }[] = [
   { id: 'travel', label: '旅行' },
   { id: 'destinations', label: '目的地' },
-  { id: 'trip', label: '行程' },
+  { id: 'guide', label: '攻略' },
   { id: 'us', label: '我们' },
 ]
 </script>
 
 <template>
-  <nav class="bottom-dock" aria-label="主导航">
+  <nav class="bottom-dock" :class="`bottom-dock--${theme}`" aria-label="主导航">
     <button
       v-for="item in items"
       :key="item.id"
@@ -39,7 +46,7 @@ const items: { id: DockTab; label: string }[] = [
           <path d="M12 21s6.2-5.35 6.2-11A6.2 6.2 0 0 0 5.8 10c0 5.65 6.2 11 6.2 11Z" stroke="currentColor" stroke-width="1.6" />
           <circle cx="12" cy="9.8" r="2.2" stroke="currentColor" stroke-width="1.6" />
         </svg>
-        <svg v-else-if="item.id === 'trip'" viewBox="0 0 24 24" fill="none">
+        <svg v-else-if="item.id === 'guide'" viewBox="0 0 24 24" fill="none">
           <rect x="4" y="5.5" width="16" height="14.5" rx="3" stroke="currentColor" stroke-width="1.6" />
           <path d="M8 3.8v3.4M16 3.8v3.4M4 10h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           <path d="m9 14 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
@@ -120,6 +127,19 @@ const items: { id: DockTab; label: string }[] = [
   font-size: 0.61rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.bottom-dock--jiangxi {
+  border-color: rgba(49, 93, 130, 0.12);
+  background: rgba(244, 244, 237, 0.93);
+  box-shadow:
+    0 14px 38px rgba(35, 47, 40, 0.15),
+    inset 0 0 0 1px rgba(49, 93, 130, 0.035);
+}
+
+.bottom-dock--jiangxi .dock-item.is-active {
+  color: var(--cobalt-deep);
+  background: rgba(49, 93, 130, 0.095);
 }
 
 @media (min-width: 680px) {

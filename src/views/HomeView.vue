@@ -82,7 +82,7 @@ function openTrip(trip: Trip) {
           <span class="glance-divider" />
           <div class="glance-choice">
             <span>正在考虑</span>
-            <strong>庐山 · 景德镇 · 上饶 · 南京</strong>
+            <strong>南昌 · 庐山 · 景德镇 · 上饶</strong>
           </div>
         </div>
       </section>

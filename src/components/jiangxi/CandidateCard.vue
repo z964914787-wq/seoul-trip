@@ -31,7 +31,6 @@ defineEmits<{
         <div class="candidate-meta">
           <span class="category-pill">{{ candidate.category }}</span>
           <span class="candidate-location">{{ candidate.location }}</span>
-          <span v-if="candidate.crossProvince" class="cross-province">跨省</span>
         </div>
         <h3>{{ candidate.name }}</h3>
         <p>{{ candidate.summary }}</p>
@@ -168,16 +167,6 @@ defineEmits<{
   color: var(--ink-faint);
   font-size: 0.6rem;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cross-province {
-  padding: 2px 5px;
-  border: 1px solid rgba(133, 105, 78, 0.2);
-  border-radius: 999px;
-  color: var(--tea);
-  font-size: 0.5rem;
-  font-weight: 700;
   white-space: nowrap;
 }
 

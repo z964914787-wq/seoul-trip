@@ -49,10 +49,13 @@ defineEmits<{
         深圳出发 · 四选约二
       </span>
       <span v-else class="trip-card__foot-copy">旅程已完整归档</span>
-      <span class="trip-card__arrow" aria-hidden="true">
-        <svg viewBox="0 0 20 20" fill="none">
-          <path d="M4 10h11M11 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+      <span class="trip-card__foot-action">
+        <span class="trip-card__cta">{{ trip.route ? '查看攻略' : '打开归档' }}</span>
+        <span class="trip-card__arrow" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <path d="M4 10h11M11 6l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
       </span>
     </span>
   </button>
@@ -289,6 +292,26 @@ defineEmits<{
 
 .trip-card__foot {
   min-height: 30px;
+}
+
+.trip-card__foot-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.trip-card__cta {
+  color: var(--cobalt);
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+.trip-card--seoul .trip-card__cta {
+  color: rgba(248, 247, 242, 0.82);
 }
 
 .trip-card__foot-copy {

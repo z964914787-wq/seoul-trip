@@ -10,7 +10,6 @@ export interface CandidatePlace {
   summary: string
   tags: string[]
   travelWeight: TravelWeight
-  crossProvince?: boolean
   glyph: string
 }
 
@@ -20,8 +19,8 @@ export const jiangxiCandidates: CandidatePlace[] = [
     name: '庐山',
     location: '九江',
     category: '自然',
-    summary: '山林、云海与老别墅，适合把节奏放慢。',
-    tags: ['山林', '云海', '慢游'],
+    summary: '冬季看雪与雾凇的候选，但山上天气、交通和索道安排需要留出弹性。',
+    tags: ['雪景机会', '雾凇', '山林'],
     travelWeight: 2,
     glyph: '庐',
   },
@@ -38,23 +37,22 @@ export const jiangxiCandidates: CandidatePlace[] = [
   {
     id: 'shangrao',
     name: '上饶',
-    location: '上饶',
+    location: '上饶 · 三清山',
     category: '山水',
-    summary: '山水与村落密度高，但点位之间移动会更多。',
-    tags: ['村落', '山水', '散心'],
+    summary: '这次建议聚焦三清山：冬季雾凇更有想象空间，但低温和索道排队要预留时间。',
+    tags: ['三清山', '雾凇', '山水'],
     travelWeight: 3,
     glyph: '饶',
   },
   {
-    id: 'nanjing',
-    name: '南京',
-    location: '江苏 · 跨省候选',
+    id: 'nanchang',
+    name: '南昌',
+    location: '江西 · 省会',
     category: '城市',
-    summary: '城市漫游与历史感更强，作为跨省组合保留。',
-    tags: ['城市', '历史', '咖啡'],
-    travelWeight: 3,
-    crossProvince: true,
-    glyph: '宁',
+    summary: '高铁进出更顺，适合把城市漫游、赣江夜景和博物馆放在一起。',
+    tags: ['城市', '历史', '赣江'],
+    travelWeight: 1,
+    glyph: '昌',
   },
 ]
 
