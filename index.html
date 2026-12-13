@@ -992,7 +992,7 @@
 
   <div class="card">
     <h2>参考汇率（可改）</h2>
-    <p class="muted">默认约 2026-08 市场中值，出行前按银行/兑换点再改。</p>
+    <p class="muted">默认按 2026-09-24 外汇中间价，出行前以银行/兑换点为准。</p>
     <div class="rate-edit">
       <label class="muted">1 人民币 = <input id="rate-cny-krw" type="number" inputmode="decimal" step="0.01" /> 韩元</label>
       <label class="muted">1 港币 = <input id="rate-hkd-krw" type="number" inputmode="decimal" step="0.01" /> 韩元</label>
@@ -1067,9 +1067,9 @@
 <script>
 (function () {
   const DEFAULTS = {
-    cnyKrw: 205.2,
-    hkdKrw: 186.5,
-    cnyHkd: 1.1
+    cnyKrw: 203.1,
+    hkdKrw: 174.8,
+    cnyHkd: 1.162
   };
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -1207,7 +1207,7 @@
   };
 
   // FX
-  const RATE_KEY = "seoul-guide-rates-v1";
+  const RATE_KEY = "seoul-guide-rates-v2";
   function loadRates() {
     try {
       return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(RATE_KEY) || "{}"));
@@ -1458,7 +1458,7 @@
     {
       area: "cvs",
       name: "延世牛奶生奶油面包",
-      blurb: "CU 独家网红奶油面包，常对半切开打卡。",
+      blurb: "CU 独家延世牛奶奶油面包，对半切开才是正确吃法。",
       kind: "TOP 1",
       where: "CU 独家",
       price: "约 ¥14",
@@ -1468,7 +1468,7 @@
     {
       area: "cvs",
       name: "迪拜风味 Q 弹甜点",
-      blurb: "开心果奶油夹脆丝，迪拜巧克力便利店版。",
+      blurb: "开心果奶油夹脆丝，便利店版迪拜巧克力。",
       kind: "TOP 2",
       where: "CU · GS25",
       price: "约 ¥17–21",
@@ -1478,7 +1478,7 @@
     {
       area: "cvs",
       name: "冰焦糖布蕾",
-      blurb: "焦糖脆壳用勺子敲碎再吃的冷藏甜点。",
+      blurb: "冷藏焦糖布丁，脆壳用勺子敲碎再吃。",
       kind: "TOP 3",
       where: "GS25",
       price: "约 ¥22",
@@ -1488,7 +1488,7 @@
     {
       area: "cvs",
       name: "黑白厨师联名即食餐",
-      blurb: "Netflix《黑白厨师》主厨联名的便利店即食菜。",
+      blurb: "Netflix《黑白厨师》主厨联名，拆袋加热就能吃。",
       kind: "TOP 4",
       where: "GS25",
       price: "约 ¥19–20",
@@ -1498,7 +1498,7 @@
     {
       area: "cvs",
       name: "生巧克力派",
-      blurb: "7-Eleven 引进的日本乐天冷藏生巧派。",
+      blurb: "7-Eleven 独卖日本乐天冷藏生巧派，入口即化。",
       kind: "TOP 5",
       where: "7-ELEVEN 独家",
       price: "约 ¥20",
