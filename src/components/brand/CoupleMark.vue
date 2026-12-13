@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { travelers } from '../../data/travelers'
+
 withDefaults(
   defineProps<{
     compact?: boolean
@@ -9,15 +11,23 @@ withDefaults(
     inverted: false,
   },
 )
+
+const meTraveler = travelers[0]
+const partnerTraveler = travelers[1]
 </script>
 
 <template>
   <div
     class="couple-mark"
     :class="{ 'couple-mark--compact': compact, 'couple-mark--inverted': inverted }"
-    aria-label="我和她，两人同行"
+    :aria-label="`${meTraveler.shortName}和${partnerTraveler.shortName}，两人同行`"
   >
-    <span class="avatar avatar--me">我</span>
+    <span
+      class="avatar avatar--me"
+      :title="`${meTraveler.shortName} · ${meTraveler.speciesLabel}`"
+    >
+      <img :src="meTraveler.avatarUrl" alt="" draggable="false" />
+    </span>
     <span class="couple-bond" aria-hidden="true">
       <svg viewBox="0 0 20 20" fill="none">
         <path
@@ -26,7 +36,12 @@ withDefaults(
         />
       </svg>
     </span>
-    <span class="avatar avatar--partner">她</span>
+    <span
+      class="avatar avatar--partner"
+      :title="`${partnerTraveler.shortName} · ${partnerTraveler.speciesLabel}`"
+    >
+      <img :src="partnerTraveler.avatarUrl" alt="" draggable="false" />
+    </span>
   </div>
 </template>
 
@@ -42,29 +57,31 @@ withDefaults(
   display: grid;
   width: 38px;
   height: 38px;
+  overflow: hidden;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
-  color: #fff;
-  font-family: var(--font-serif);
-  font-size: 0.84rem;
-  font-weight: 700;
+  background: #d8d4ca;
   box-shadow: 0 5px 16px rgba(33, 44, 39, 0.13);
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .avatar--me {
   z-index: 2;
-  background:
-    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.38), transparent 38%),
-    #2f5c55;
+  background: #d9a25f;
 }
 
 .avatar--partner {
   z-index: 1;
   margin-left: -7px;
-  background:
-    radial-gradient(circle at 68% 22%, rgba(255, 255, 255, 0.4), transparent 40%),
-    #b77b63;
+  background: #8e9293;
 }
 
 .couple-bond {
@@ -88,7 +105,6 @@ withDefaults(
 .couple-mark--compact .avatar {
   width: 32px;
   height: 32px;
-  font-size: 0.72rem;
 }
 
 .couple-mark--compact .couple-bond {
@@ -97,7 +113,7 @@ withDefaults(
 }
 
 .couple-mark--inverted .avatar {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .couple-mark--inverted .couple-bond {

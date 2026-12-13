@@ -4,10 +4,13 @@ import CoupleMark from '../components/brand/CoupleMark.vue'
 import TripCard from '../components/trip/TripCard.vue'
 import { useDestinationSheet } from '../composables/useDestinationSheet'
 import { archivedTrips, currentTrip, type Trip } from '../data/trips'
+import { travelers } from '../data/travelers'
 
 const router = useRouter()
 const { openDestinations } = useDestinationSheet()
 const archiveTrip = archivedTrips[0]
+const meTraveler = travelers[0]
+const partnerTraveler = travelers[1]
 
 function openTrip(trip: Trip) {
   if (trip.route) {
@@ -43,6 +46,7 @@ function openTrip(trip: Trip) {
       <section class="welcome" aria-labelledby="welcome-title">
         <div class="couple-row">
           <CoupleMark />
+          <span class="couple-names"><strong>{{ meTraveler.shortName }}</strong><i>&</i><strong>{{ partnerTraveler.shortName }}</strong></span>
           <span class="together-pill">2 人同行</span>
         </div>
 
@@ -219,8 +223,29 @@ function openTrip(trip: Trip) {
 .couple-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   margin-bottom: 27px;
+}
+
+.couple-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.couple-names strong {
+  font-weight: 600;
+}
+
+.couple-names i {
+  color: #a85f52;
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-style: normal;
 }
 
 .together-pill {
@@ -379,7 +404,7 @@ function openTrip(trip: Trip) {
 .home-note {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 9px;
   margin: 30px 4px 6px;
   padding: 14px 0 0;
   border-top: 1px solid var(--hairline-neutral);

@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import CoupleMark from '../brand/CoupleMark.vue'
 import { trips, type Trip } from '../../data/trips'
+import { travelers } from '../../data/travelers'
 import { useDestinationSheet } from '../../composables/useDestinationSheet'
 
 const props = defineProps<{
@@ -10,6 +11,8 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
+const meTraveler = travelers[0]
+const partnerTraveler = travelers[1]
 const { closeDestinations } = useDestinationSheet()
 const sheetRef = ref<HTMLElement | null>(null)
 let previousOverflow = ''
@@ -120,7 +123,7 @@ onBeforeUnmount(() => {
           <div class="traveler-panel">
             <CoupleMark compact />
             <div class="traveler-copy">
-              <strong>我们俩的旅行</strong>
+              <strong>{{ meTraveler.shortName }} 和 {{ partnerTraveler.shortName }} 的旅行</strong>
               <span>2 人同行 · 一起决定下一站</span>
             </div>
             <span class="traveler-badge">双人旅行夹</span>

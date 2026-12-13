@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { travelers } from '../../data/travelers'
 import type { CandidatePlace, Voter } from '../../data/jiangxi'
+
+const meTraveler = travelers[0]
+const partnerTraveler = travelers[1]
 
 defineProps<{
   candidate: CandidatePlace
@@ -53,8 +57,8 @@ defineEmits<{
         :aria-pressed="me"
         @click="$emit('toggle', candidate.id, 'me')"
       >
-        <span class="vote-avatar">我</span>
-        <span>{{ me ? '我想去' : '我也想去' }}</span>
+        <span class="vote-avatar"><img :src="meTraveler.avatarUrl" alt="" draggable="false" /></span>
+        <span>{{ meTraveler.shortName }}{{ me ? '想去' : '也想去' }}</span>
         <svg v-if="me" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="m3.5 8 3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
@@ -67,15 +71,15 @@ defineEmits<{
         :aria-pressed="partner"
         @click="$emit('toggle', candidate.id, 'partner')"
       >
-        <span class="vote-avatar">她</span>
-        <span>{{ partner ? '她想去' : '她也想去' }}</span>
+        <span class="vote-avatar"><img :src="partnerTraveler.avatarUrl" alt="" draggable="false" /></span>
+        <span>{{ partnerTraveler.shortName }}{{ partner ? '想去' : '也想去' }}</span>
         <svg v-if="partner" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="m3.5 8 3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
     </div>
 
-    <span v-if="me && partner" class="shared-mark">我们共同想去</span>
+    <span v-if="me && partner" class="shared-mark">{{ meTraveler.shortName }}和{{ partnerTraveler.shortName }}都想去</span>
   </article>
 </template>
 
@@ -274,18 +278,26 @@ defineEmits<{
 
 .vote-avatar {
   display: grid;
-  width: 21px;
-  height: 21px;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  overflow: hidden;
   place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 50%;
-  color: #fff;
-  background: #52766e;
-  font-family: var(--font-serif);
-  font-size: 0.53rem;
+  background: #d9a25f;
+  box-shadow: 0 2px 7px rgba(32, 38, 34, 0.1);
+}
+
+.vote-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .vote-button--partner .vote-avatar {
-  background: #af7964;
+  background: #8e9293;
 }
 
 .shared-mark {

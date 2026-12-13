@@ -6,8 +6,11 @@ import CandidateCard from '../components/jiangxi/CandidateCard.vue'
 import PorcelainPanel from '../components/jiangxi/PorcelainPanel.vue'
 import { useShortlist } from '../composables/useShortlist'
 import { jiangxiCandidates, selectionGoal } from '../data/jiangxi'
+import { travelers } from '../data/travelers'
 
 const router = useRouter()
+const meTraveler = travelers[0]
+const partnerTraveler = travelers[1]
 const { jointlyChosen, involvedCount, toggleVote, hasVote } = useShortlist()
 
 const jointNames = computed(() => jointlyChosen.value.map((candidate) => candidate.name).join('、'))
@@ -114,8 +117,8 @@ const progressWidth = computed(() =>
           </div>
 
           <div class="vote-legend">
-            <span><i class="legend-me" />我</span>
-            <span><i class="legend-partner" />她</span>
+            <span><img class="legend-avatar" :src="meTraveler.avatarUrl" alt="" />{{ meTraveler.shortName }}</span>
+            <span><img class="legend-avatar" :src="partnerTraveler.avatarUrl" alt="" />{{ partnerTraveler.shortName }}</span>
             <p>两边都点亮，才算共同想去。</p>
           </div>
         </PorcelainPanel>
@@ -523,18 +526,13 @@ const progressWidth = computed(() =>
   gap: 4px;
 }
 
-.vote-legend i {
-  width: 6px;
-  height: 6px;
+.legend-avatar {
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
-}
-
-.legend-me {
-  background: var(--cobalt);
-}
-
-.legend-partner {
-  background: #af7964;
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(32, 38, 34, 0.1);
 }
 
 .vote-legend p {

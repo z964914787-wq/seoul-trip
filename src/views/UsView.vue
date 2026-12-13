@@ -35,12 +35,12 @@ const sharedPreferences = ['慢一点的节奏', '自然与人文各一半', '�
           class="traveler-card"
           :class="`traveler-card--${traveler.id}`"
         >
-          <span class="traveler-avatar">{{ traveler.shortName }}</span>
+          <span class="traveler-avatar"><img :src="traveler.avatarUrl" :alt="`${traveler.shortName}，${traveler.speciesLabel}头像`" /></span>
           <div>
             <strong>{{ traveler.shortName }}</strong>
-            <small>{{ traveler.roleLabel }}</small>
+            <small>{{ traveler.speciesLabel }} · {{ traveler.roleLabel }}</small>
           </div>
-          <span class="traveler-tag">同行人</span>
+          <span class="traveler-tag">{{ traveler.id === 'me' ? '发起人' : '同行人' }}</span>
         </article>
       </section>
 
@@ -157,32 +157,43 @@ const sharedPreferences = ['慢一点的节奏', '自然与人文各一半', '�
 .traveler-card {
   display: grid;
   min-width: 0;
-  gap: 10px;
+  align-items: center;
+  gap: 5px 10px;
   padding: 15px;
   border: 1px solid rgba(32, 38, 34, 0.08);
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.54);
+  grid-template-columns: 46px minmax(0, 1fr);
 }
 
 .traveler-avatar {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
   place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.82);
   border-radius: 50%;
-  color: #fff;
-  font-family: var(--font-serif);
-  font-size: 0.75rem;
-  background: #52766e;
+  background: #d9a25f;
+  box-shadow: 0 5px 14px rgba(32, 38, 34, 0.1);
+  grid-row: 1 / span 2;
+}
+
+.traveler-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .traveler-card--partner .traveler-avatar {
-  background: #af7964;
+  background: #8e9293;
 }
 
 .traveler-card > div {
   display: grid;
   gap: 1px;
+  grid-column: 2;
 }
 
 .traveler-card strong {
@@ -197,6 +208,7 @@ const sharedPreferences = ['慢一点的节奏', '自然与人文各一半', '�
 }
 
 .traveler-tag {
+  grid-column: 2;
   width: max-content;
   padding: 3px 7px;
   border-radius: 999px;
