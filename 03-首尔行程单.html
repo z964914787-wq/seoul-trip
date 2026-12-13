@@ -707,15 +707,17 @@
     }
   }
 </style>
+<link rel="stylesheet" href="app-shell.css" />
 </head>
-<body>
+<body data-trip="seoul">
 
 <header class="topbar">
-  <div>
-    <div class="brand">Seoul</div>
-    <div class="sub">10/2–6 · 弘济</div>
-  </div>
+  <button type="button" class="trip-brand" data-open-destinations aria-label="切换目的地">
+    <span class="brand">Seoul <span class="trip-chevron">⌄</span></span>
+    <span class="sub">韩国 · 10/2–6 · 弘济</span>
+  </button>
   <div class="top-actions">
+    <a class="icon-btn" href="index.html">旅行夹</a>
     <button type="button" class="icon-btn" id="btn-reset-checks">清空勾选</button>
   </div>
 </header>
@@ -1215,6 +1217,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="app-shell.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function () {
@@ -1809,3 +1812,4 @@
 </script>
 </body>
 </html>
+

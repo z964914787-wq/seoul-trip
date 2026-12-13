@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f1efe7" />
+  <meta name="description" content="2027 元旦四天，从深圳出发。庐山、景德镇、上饶、南京候选目的地比较框架。" />
+  <title>江西 · 赣北规划</title>
+  <link rel="stylesheet" href="app-shell.css" />
+  <style>
+    :root {
+      --ink: #20302b;
+      --muted: #6f7c76;
+      --pine: #285c50;
+      --pine-deep: #173f37;
+      --paper: #f3efe6;
+      --line: rgba(32, 48, 43, .13);
+      --card: rgba(255, 253, 248, .76);
+      --clay: #b86143;
+      --gold: #aa844b;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; scroll-padding-top: 82px; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.65;
+      background:
+        radial-gradient(circle at 8% 2%, rgba(158, 185, 174, .42), transparent 28rem),
+        radial-gradient(circle at 92% 10%, rgba(232, 200, 185, .34), transparent 25rem),
+        linear-gradient(180deg, #f9f7f1 0%, var(--paper) 54%, #ece6db 100%);
+    }
+    a { color: inherit; }
+    button { font: inherit; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px max(16px, calc((100vw - 1120px) / 2));
+      border-bottom: 1px solid rgba(32, 48, 43, .08);
+      background: rgba(249, 247, 241, .82);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+    }
+    .back-home { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .73rem; font-weight: 700; text-decoration: none; }
+    .back-home b { display: grid; place-items: center; width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 255, 255, .52); color: var(--pine); font-weight: 500; }
+    .trip-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(58vw, 340px);
+      padding: 5px 7px 5px 5px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .58);
+      cursor: pointer;
+    }
+    .trip-switcher-mark { display: grid; place-items: center; width: 31px; height: 31px; flex: 0 0 auto; border-radius: 50%; background: var(--pine); color: #fff; font-family: var(--serif); font-size: .78rem; }
+    .trip-switcher-copy { min-width: 0; text-align: left; }
+    .trip-switcher-copy strong { display: block; overflow: hidden; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+    .trip-switcher-copy small { display: block; color: var(--muted); font-size: .59rem; }
+    .switch-chevron { margin: 0 5px 0 1px; color: var(--muted); font-size: .68rem; }
+    main { width: min(1120px, calc(100% - 36px)); margin: 0 auto; }
+    .hero {
+      position: relative;
+      min-height: 490px;
+      margin: 18px 0 34px;
+      overflow: hidden;
+      border-radius: 34px;
+      color: #fff;
+      background: linear-gradient(118deg, rgba(17, 48, 42, .98) 0%, rgba(31, 74, 65, .9) 52%, rgba(45, 94, 82, .58) 100%), #285c50;
+      box-shadow: 0 26px 70px rgba(31, 70, 61, .18);
+    }
+    .hero::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .12) .7px, transparent .7px); background-size: 9px 9px; opacity: .18; }
+    .mountain-art { position: absolute; right: -4%; bottom: -2px; width: 62%; min-width: 520px; opacity: .5; }
+    .hero-copy { position: relative; z-index: 2; max-width: 700px; padding: clamp(42px, 7vw, 80px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #d9e5df; font-size: .68rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 29px; height: 1px; background: currentColor; opacity: .6; }
+    .hero h1 { margin: 20px 0 14px; font-family: var(--serif); font-size: clamp(2.8rem, 6.7vw, 5.7rem); line-height: 1.08; letter-spacing: -.06em; }
+    .hero h1 span { color: #efc8b3; }
+    .hero p { max-width: 590px; margin: 0; color: rgba(255, 255, 255, .8); font-size: clamp(.9rem, 1.8vw, 1.04rem); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .hero-meta span { padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 999px; background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .9); font-size: .68rem; font-weight: 650; backdrop-filter: blur(8px); }
+    .section { padding: 26px 0 12px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 18px; }
+    .section-head h2 { margin: 8px 0 0; font-family: var(--serif); font-size: clamp(1.65rem, 3.2vw, 2.45rem); letter-spacing: -.045em; }
+    .section-head p { max-width: 430px; margin: 0; color: var(--muted); font-size: .77rem; text-align: right; }
+    .framework-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; }
+    .framework-card { padding: 23px; border: 1px solid rgba(255, 255, 255, .68); border-radius: 26px; background: var(--card); box-shadow: 0 16px 48px rgba(35, 48, 43, .07); }
+    .framework-card h3 { margin: 6px 0 4px; font-family: var(--serif); font-size: 1.28rem; letter-spacing: -.025em; }
+    .framework-card > p { margin: 0; color: var(--muted); font-size: .77rem; }
+    .framework-card small { color: var(--muted); font-size: .62rem; font-weight: 750; letter-spacing: .1em; }
+    .day-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 20px; }
+    .day-box { min-width: 0; padding: 12px 8px; border: 1px dashed rgba(40, 92, 80, .22); border-radius: 15px; background: rgba(255, 255, 255, .4); text-align: center; }
+    .day-box b { display: block; color: var(--pine); font-family: var(--serif); font-size: .95rem; }
+    .day-box span { display: block; margin-top: 4px; color: var(--muted); font-size: .62rem; line-height: 1.35; }
+    .criteria-list { display: grid; gap: 9px; margin-top: 15px; }
+    .criteria-row { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: .73rem; }
+    .criteria-row i { flex: 0 0 auto; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: var(--clay); }
+    .candidate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+    .candidate {
+      position: relative;
+      display: flex;
+      min-height: 292px;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 25px;
+      background: var(--card);
+      color: var(--ink);
+      text-align: left;
+      box-shadow: 0 14px 43px rgba(35, 48, 43, .07);
+      cursor: pointer;
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .candidate:hover { transform: translateY(-2px); }
+    .candidate.is-selected { border-color: rgba(40, 92, 80, .48); box-shadow: 0 18px 52px rgba(35, 74, 63, .13); }
+    .candidate-visual { position: relative; min-height: 110px; overflow: hidden; background: linear-gradient(145deg, #dfe8df, #f3eee3); }
+    .candidate:nth-child(2) .candidate-visual { background: linear-gradient(145deg, #ead8c7, #f4eee4); }
+    .candidate:nth-child(3) .candidate-visual { background: linear-gradient(145deg, #d9e2dc, #eff1e9); }
+    .candidate:nth-child(4) .candidate-visual { background: linear-gradient(145deg, #d9dde2, #f1eee8); }
+    .candidate-visual::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(40, 92, 80, .16) .65px, transparent .65px); background-size: 8px 8px; opacity: .28; }
+    .candidate-glyph { position: absolute; right: 18px; bottom: -17px; color: rgba(40, 92, 80, .14); font-family: var(--serif); font-size: 5.6rem; font-weight: 700; line-height: 1; }
+    .candidate-badge { position: absolute; top: 13px; left: 14px; padding: 4px 8px; border-radius: 999px; background: rgba(255, 255, 255, .72); color: var(--pine); font-size: .61rem; font-weight: 750; }
+    .candidate-check { position: absolute; top: 12px; right: 13px; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid rgba(40, 92, 80, .24); border-radius: 50%; background: rgba(255, 255, 255, .65); color: transparent; font-size: .72rem; font-weight: 800; }
+    .candidate.is-selected .candidate-check { border-color: var(--pine); background: var(--pine); color: #fff; }
+    .candidate-body { display: flex; flex: 1; flex-direction: column; padding: 16px 17px 15px; }
+    .candidate h3 { margin: 0; font-family: var(--serif); font-size: 1.35rem; letter-spacing: -.03em; }
+    .candidate > .candidate-body > p { margin: 4px 0 0; color: var(--muted); font-size: .72rem; }
+    .candidate-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .candidate-tags span { padding: 4px 7px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .42); color: #59615d; font-size: .61rem; font-weight: 650; }
+    .candidate-note { margin-top: auto; padding-top: 14px; color: var(--muted); font-size: .66rem; }
+    .selection-panel { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; margin-top: 18px; padding: 22px 23px; border-radius: 25px; background: var(--pine-deep); color: #fff; box-shadow: 0 18px 46px rgba(23, 63, 55, .18); }
+    .selection-panel small { color: rgba(255, 255, 255, .62); font-size: .62rem; font-weight: 750; letter-spacing: .1em; }
+    .selection-panel h3 { margin: 5px 0 0; font-family: var(--serif); font-size: 1.25rem; letter-spacing: -.025em; }
+    .selection-panel p { margin: 4px 0 0; color: rgba(255, 255, 255, .68); font-size: .72rem; }
+    .selection-actions { display: flex; align-items: center; gap: 8px; }
+    .selection-count { display: grid; place-items: center; min-width: 56px; height: 40px; padding: 0 11px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: .72rem; font-weight: 750; }
+    .reset-selection { border: 0; background: transparent; color: rgba(255, 255, 255, .72); font-size: .68rem; font-weight: 650; cursor: pointer; }
+    .pending-note { margin: 18px 0 0; padding: 16px 18px; border: 1px dashed rgba(40, 92, 80, .24); border-radius: 18px; background: rgba(255, 255, 255, .35); color: var(--muted); font-size: .73rem; }
+    .pending-note b { color: var(--ink); }
+    .page-footer { display: flex; justify-content: space-between; gap: 18px; margin-top: 38px; padding: 23px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: .67rem; }
+    @media (max-width: 780px) {
+      .framework-grid { grid-template-columns: 1fr; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 7px; text-align: left; }
+    }
+    @media (max-width: 620px) {
+      .topbar { padding: 10px 14px; }
+      .back-home span { display: none; }
+      main { width: min(100% - 22px, 1120px); }
+      .hero { min-height: 520px; margin-top: 10px; border-radius: 27px; }
+      .hero-copy { padding: 40px 24px 180px; }
+      .mountain-art { width: 115%; right: -38%; bottom: 0; opacity: .34; }
+      .hero h1 { font-size: clamp(2.75rem, 14vw, 4.4rem); }
+      .candidate-grid { grid-template-columns: 1fr; }
+      .candidate { min-height: 278px; }
+      .selection-panel { grid-template-columns: 1fr; }
+      .selection-actions { justify-content: flex-start; }
+      .day-strip { grid-template-columns: 1fr 1fr; }
+      .page-footer { display: block; }
+      .page-footer span { display: block; margin-top: 5px; }
+    }
+  </style>
+</head>
+<body data-trip="jiangxi" class="has-app-dock">
+  <header class="topbar">
+    <a class="back-home" href="index.html"><b>‹</b><span>旅行夹</span></a>
+    <button type="button" class="trip-switcher" data-open-destinations aria-label="切换目的地">
+      <span class="trip-switcher-mark">赣</span>
+      <span class="trip-switcher-copy"><strong>江西 · 赣北</strong><small>2027 元旦 · 规划中</small></span>
+      <span class="switch-chevron">⌄</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <svg class="mountain-art" viewBox="0 0 760 360" fill="none" aria-hidden="true">
+        <path d="M0 338 150 165l75 88 90-137 81 108 96-147 116 157 85-91 67 74v143H0Z" fill="rgba(255,255,255,.12)"/>
+        <path d="M0 352 115 242l91 43 100-113 74 72 121-89 105 103 84-40 70 45v97H0Z" fill="rgba(255,255,255,.09)"/>
+        <path d="M0 333c162-26 300-22 437-9 112 11 210 15 323-9" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+      </svg>
+      <div class="hero-copy">
+        <span class="eyebrow">Jiangxi · Pre-planning</span>
+        <h1>先选两站，<span>再排路线。</span></h1>
+        <p>现在只确认从深圳出发和四天时间。庐山、景德镇、上饶、南京先放在同一张桌上比较，不急着把每天排满。</p>
+        <div class="hero-meta">
+          <span>2027 元旦 · 四天（日期待确认）</span>
+          <span>深圳出发</span>
+          <span>候选四选约二</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="framework-grid">
+        <article class="framework-card">
+          <small>ROUTE FRAME</small>
+          <h3>四天只留结构，不写死动线</h3>
+          <p>先确定首尾交通和两座核心目的地，中间只保留机动空间。</p>
+          <div class="day-strip">
+            <div class="day-box"><b>D1</b><span>深圳出发<br>大交通待定</span></div>
+            <div class="day-box"><b>D2</b><span>候选 A<br>待选择</span></div>
+            <div class="day-box"><b>D3</b><span>候选 B<br>待选择</span></div>
+            <div class="day-box"><b>D4</b><span>返程<br>时间待定</span></div>
+          </div>
+        </article>
+        <article class="framework-card">
+          <small>DECISION LENS</small>
+          <h3>这一步只比较四件事</h3>
+          <p>先做取舍，后续才值得进入班次、酒店和门票细节。</p>
+          <div class="criteria-list">
+            <div class="criteria-row"><i></i><span>深圳往返的大交通时间与成本</span></div>
+            <div class="criteria-row"><i></i><span>两个候选之间的衔接是否顺路</span></div>
+            <div class="criteria-row"><i></i><span>冬季天气、上山与换乘强度</span></div>
+            <div class="criteria-row"><i></i><span>更想偏山水、人文，还是城市漫游</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="candidates">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Shortlist</span>
+          <h2>候选目的地</h2>
+        </div>
+        <p>点击卡片选择最多两个。当前选择只做比较，不会自动生成行程。</p>
+      </div>
+
+      <div class="candidate-grid" id="candidate-grid">
+        <button type="button" class="candidate" data-place="庐山" aria-pressed="false">
+          <span class="candidate-visual"><span class="candidate-badge">山岳 / 冬季</span><span class="candidate-check">✓</span><span class="candidate-glyph">庐</span></span>
+          <span class="candidate-body">
+            <h3>庐山</h3>
+            <p>重点看冬季景观、上山接驳和体力消耗。</p>
+            <span class="candidate-tags"><span>自然风景</span><span>天气敏感</span></span>
+            <span class="candidate-note">适合作为一趟旅行的主目的地，但冬季条件需要先核实。</span>
+          </span>
+        </button>
+
+        <button type="button" class="candidate" data-place="景德镇" aria-pressed="false">
+          <span class="candidate-visual"><span class="candidate-badge">人文 / 城市</span><span class="candidate-check">✓</span><span class="candidate-glyph">瓷</span></span>
+          <span class="candidate-body">
+            <h3>景德镇</h3>
+            <p>重点看陶瓷文化、市区漫游和与上饶方向的衔接。</p>
+            <span class="candidate-tags"><span>陶瓷人文</span><span>室内备选</span></span>
+            <span class="candidate-note">天气影响相对小，适合和庐山或上饶组合比较。</span>
+          </span>
+        </button>
+
+        <button type="button" class="candidate" data-place="上饶" aria-pressed="false">
+          <span class="candidate-visual"><span class="candidate-badge">区域 / 中转</span><span class="candidate-check">✓</span><span class="candidate-glyph">饶</span></span>
+          <span class="candidate-body">
+            <h3>上饶</h3>
+            <p>先把它看成一个区域入口，而不是默认把所有周边景点塞满。</p>
+            <span class="candidate-tags"><span>交通节点</span><span>周边延展</span></span>
+            <span class="candidate-note">需要明确最终玩上饶市区还是继续向周边山岳、古村分流。</span>
+          </span>
+        </button>
+
+        <button type="button" class="candidate" data-place="南京" aria-pressed="false">
+          <span class="candidate-visual"><span class="candidate-badge">跨省 / 城市</span><span class="candidate-check">✓</span><span class="candidate-glyph">宁</span></span>
+          <span class="candidate-body">
+            <h3>南京</h3>
+            <p>不属于江西主线，需单独比较深圳往返和赣北串联成本。</p>
+            <span class="candidate-tags"><span>城市人文</span><span>路线外扩</span></span>
+            <span class="candidate-note">如果选南京，四天里可能只剩一个赣北核心点，取舍要更明确。</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="selection-panel">
+        <div>
+          <small>YOUR SHORTLIST</small>
+          <h3 id="selection-title">还没有选择目的地</h3>
+          <p id="selection-copy">先从四个候选里选两个，再进入下一步比较。</p>
+        </div>
+        <div class="selection-actions">
+          <span class="selection-count" id="selection-count">0 / 2</span>
+          <button type="button" class="reset-selection" id="reset-selection">清空</button>
+        </div>
+      </div>
+
+      <p class="pending-note"><b>先停在这里：</b>暂不生成逐日时间表、车次、酒店和门票。等你从候选中确定两个目的地，再做真实交通与路线取舍。</p>
+    </section>
+
+    <footer class="page-footer">
+      <b>江西 · 赣北规划框架</b>
+      <span>2027 元旦 · 深圳出发 · 内容待定</span>
+    </footer>
+  </main>
+
+  <nav class="app-dock" aria-label="应用主导航">
+    <a class="app-dock-item" href="index.html">
+      <span class="app-dock-icon"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9 20v-6h6v6"/></svg></span>
+      首页
+    </a>
+    <button type="button" class="app-dock-item" data-open-destinations>
+      <span class="app-dock-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M3.8 15h16.4M12 3.5c2.2 2.3 3.3 5.1 3.3 8.5S14.2 18.2 12 20.5M12 3.5C9.8 5.8 8.7 8.6 8.7 12s1.1 6.2 3.3 8.5"/></svg></span>
+      目的地
+    </button>
+    <a class="app-dock-item active" href="jiangxi.html">
+      <span class="app-dock-icon"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+      行程
+    </a>
+    <button type="button" class="app-dock-item" data-open-destinations>
+      <span class="app-dock-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-4 2.7-6 6.5-6s6 2 6.5 6"/></svg></span>
+      我的
+    </button>
+  </nav>
+
+  <script src="app-shell.js"></script>
+  <script>
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.candidate'));
+      var count = document.getElementById('selection-count');
+      var title = document.getElementById('selection-title');
+      var copy = document.getElementById('selection-copy');
+      var reset = document.getElementById('reset-selection');
+
+      function update() {
+        var selected = cards.filter(function (card) { return card.classList.contains('is-selected'); });
+        count.textContent = selected.length + ' / 2';
+        if (!selected.length) {
+          title.textContent = '还没有选择目的地';
+          copy.textContent = '先从四个候选里选两个，再进入下一步比较。';
+        } else if (selected.length === 1) {
+          title.textContent = selected[0].dataset.place;
+          copy.textContent = '已选 1 个，再选 1 个后就可以比较组合。';
+        } else {
+          title.textContent = selected.map(function (card) { return card.dataset.place; }).join(' + ');
+          copy.textContent = '候选组合已记录。下一步再比较交通衔接、天气和游玩强度。';
+        }
+      }
+
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          var selected = cards.filter(function (item) { return item.classList.contains('is-selected'); });
+          if (!card.classList.contains('is-selected') && selected.length >= 2) return;
+          card.classList.toggle('is-selected');
+          card.setAttribute('aria-pressed', card.classList.contains('is-selected') ? 'true' : 'false');
+          update();
+        });
+      });
+
+      reset.addEventListener('click', function () {
+        cards.forEach(function (card) {
+          card.classList.remove('is-selected');
+          card.setAttribute('aria-pressed', 'false');
+        });
+        update();
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
