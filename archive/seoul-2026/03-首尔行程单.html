@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#f2f2f7" />
+<title>首尔短途</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root {
+    --ink: #1c1c1e;
+    --label: #3a3a3c;
+    --muted: #8e8e93;
+    --fill: rgba(255,255,255,.62);
+    --fill-solid: rgba(255,255,255,.78);
+    --stroke: rgba(255,255,255,.55);
+    --stroke-soft: rgba(60,60,67,.08);
+    --accent: #007aff;
+    --accent-soft: rgba(0,122,255,.12);
+    --ok: #34c759;
+    --warn: #ff9f0a;
+    --nav-h: 66px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,.06);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 90% 55% at 10% -10%, rgba(100,160,255,.22), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 100% 0%, rgba(180,200,220,.28), transparent 50%),
+      radial-gradient(ellipse 80% 40% at 50% 110%, rgba(160,190,230,.18), transparent 55%),
+      #f2f2f7;
+    background-attachment: fixed;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-top: var(--safe-t);
+    padding-bottom: calc(var(--nav-h) + var(--safe-b) + 12px);
+  }
+  a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  button, input, select { font: inherit; color: inherit; }
+
+  .glass {
+    background: var(--fill);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border: 1px solid var(--stroke);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.65);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px 14px;
+    background: rgba(242,242,247,.72);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: .5px solid rgba(60,60,67,.12);
+  }
+  .topbar .brand {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .topbar .sub {
+    margin-top: 1px;
+    font-size: .72rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .icon-btn {
+    border: none;
+    background: rgba(120,120,128,.12);
+    border-radius: 980px;
+    padding: 7px 12px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .panel { display: none; padding: 14px 14px 28px; animation: rise .28s ease; }
+  .panel.active { display: block; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .hero {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    min-height: 220px;
+    padding: 24px 20px;
+    color: #fff;
+    margin-bottom: 14px;
+    background:
+      linear-gradient(165deg, rgba(20,30,50,.35) 0%, rgba(20,30,50,.62) 100%),
+      url("covers/01.jpg") center/cover no-repeat,
+      linear-gradient(145deg, #5b7cfa, #8aa4ff);
+    box-shadow: 0 16px 40px rgba(40,60,100,.18);
+  }
+  .hero .eyebrow {
+    display: block;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .72;
+  }
+  .hero h1 {
+    margin: 14px 0 6px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+  }
+  .hero p {
+    margin: 0;
+    font-size: .9rem;
+    opacity: .88;
+    font-weight: 400;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .chip {
+    font-size: .7rem;
+    font-weight: 500;
+    padding: 4px 0;
+    margin-right: 12px;
+    border-radius: 0;
+    background: transparent;
+    border: none;
+    border-bottom: .5px solid rgba(255,255,255,.35);
+    opacity: .9;
+  }
+
+  .card {
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--fill-solid);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .card h3 {
+    margin: 0 0 3px;
+    font-size: .95rem;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+  .muted { color: var(--muted); font-size: .84rem; font-weight: 400; }
+  .day-title {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    margin: 0 0 4px;
+  }
+  .day-label {
+    display: inline-block;
+    font-size: .68rem;
+    font-weight: 650;
+    letter-spacing: .04em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 980px;
+    margin: 0 0 8px;
+  }
+
+  .time {
+    display: inline-block;
+    font-size: .7rem;
+    font-weight: 650;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: .66rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    margin: 3px 4px 0 0;
+    border-radius: 980px;
+    background: rgba(120,120,128,.12);
+    color: var(--label);
+  }
+  .tag.food {
+    background: rgba(255,159,10,.14);
+    color: #b25e00;
+  }
+  .note {
+    font-size: .8rem;
+    font-weight: 500;
+    color: #248a3d;
+    margin: 8px 0 0;
+    padding: 9px 11px;
+    background: rgba(52,199,89,.1);
+    border-radius: 12px;
+  }
+  .food-box {
+    margin-top: 12px;
+    padding: 11px 12px;
+    background: rgba(255,159,10,.08);
+    border: .5px solid rgba(255,159,10,.2);
+    border-radius: 14px;
+    font-size: .83rem;
+    font-weight: 500;
+  }
+  .spot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+  .spot-top .time { margin-bottom: 0; }
+  .spot-top h3 { margin: 0; flex: 1; min-width: 0; }
+  .wx-chip {
+    flex-shrink: 0;
+    font-size: .68rem;
+    font-weight: 650;
+    color: #248a3d;
+    background: rgba(52,199,89,.12);
+    padding: 4px 9px;
+    border-radius: 980px;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .food-chip {
+    flex-shrink: 0;
+    border: none;
+    background: rgba(255,159,10,.16);
+    color: #b25e00;
+    border-radius: 980px;
+    padding: 4px 10px;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .nav-chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    background: var(--accent-soft);
+    color: var(--accent) !important;
+    border-radius: 980px;
+    padding: 4px 10px;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .chip-row {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .food-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: none;
+    background: #f2f2f7;
+  }
+  .food-sheet.open { display: flex; flex-direction: column; }
+  .food-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(10px + var(--safe-t)) 8px 10px;
+    background: rgba(242,242,247,.86);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: .5px solid rgba(60,60,67,.12);
+  }
+  .food-back {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: .95rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+  .food-bar h2 {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-size: 1.02rem;
+    letter-spacing: -.02em;
+    padding-right: 52px;
+  }
+  #food-list, #customs-list {
+    flex: 1;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px calc(20px + var(--safe-b));
+  }
+  .tip-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .tip-card h3 {
+    margin: 0 0 6px;
+    font-size: .95rem;
+  }
+  .tip-card p, .tip-card li {
+    margin: 0;
+    font-size: .84rem;
+    color: var(--label);
+    font-weight: 450;
+  }
+  .tip-card ul { margin: 6px 0 0; padding-left: 1.1em; }
+  .tip-card li + li { margin-top: 4px; }
+  .tip-card .warn { color: #b25e00; font-weight: 650; }
+  .shop {
+    background: #fff;
+    border-radius: 18px;
+    padding: 14px 14px 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.05);
+  }
+  .shop-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .shop-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+  .shop-meta { margin-top: 2px; font-size: .78rem; color: var(--muted); }
+  .shop-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 6px;
+    font-weight: 700;
+    color: #b25e00;
+    white-space: nowrap;
+  }
+  .shop-rating::before {
+    content: "★";
+    font-size: .72rem;
+    line-height: 1;
+  }
+  .shop-blurb {
+    margin: 6px 0 0;
+    font-size: .82rem;
+    color: var(--label);
+    line-height: 1.4;
+  }
+  .shop-side {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .shop-toggle {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(120,120,128,.12);
+    color: var(--label);
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .shop-toggle svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform .2s ease;
+  }
+  .shop.open .shop-toggle svg { transform: rotate(180deg); }
+  .shop-body { display: none; }
+  .shop.open .shop-body { display: block; }
+  .shop-note { margin: 8px 0 0; font-size: .84rem; color: var(--label); }
+  .shop-map {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 8px 0;
+    font-size: .84rem;
+    font-weight: 600;
+    border-top: .5px solid rgba(60,60,67,.1);
+  }
+  .shop-photos { display: grid; gap: 8px; margin-top: 4px; }
+  .shop-photos img {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    background: #e8eef5;
+  }
+  .food-empty { font-size: .84rem; color: var(--muted); margin: 8px 4px; }
+
+  .check-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 13px 0;
+    border-top: .5px solid rgba(60,60,67,.1);
+  }
+  .check-row:first-child { border-top: none; padding-top: 2px; }
+  .check-row > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .check-row input {
+    margin-top: 2px;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .check-row.done h3,
+  .check-row.done p { opacity: .35; text-decoration: line-through; }
+  .check-row.done .time { opacity: .4; }
+
+  .map-btn {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 8px;
+    padding: 8px 14px;
+    border-radius: 980px;
+    background: var(--accent);
+    color: #fff !important;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+  .link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini {
+    text-align: left;
+    border: none;
+    border-radius: 16px;
+    padding: 13px;
+    background: rgba(255,255,255,.55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,.65);
+    box-shadow: 0 4px 16px rgba(0,0,0,.04);
+    transition: transform .15s ease;
+  }
+  .mini:active { transform: scale(.98); }
+  .mini .d {
+    margin: 0 0 2px;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .mini .t {
+    margin: 0 0 5px;
+    font-size: .68rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .mini .p {
+    margin: 0;
+    font-size: .76rem;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .fx-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    align-items: end;
+    margin: 12px 0;
+  }
+  .fx-field label {
+    display: block;
+    font-size: .72rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .fx-field input,
+  .fx-field select {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    background: rgba(120,120,128,.1);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .swap-btn {
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-bottom: 1px;
+    background: rgba(120,120,128,.14);
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .rate-edit { display: grid; gap: 8px; margin-top: 10px; }
+  .rate-edit input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(120,120,128,.1);
+    font-weight: 600;
+  }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .quick button {
+    border: none;
+    background: rgba(120,120,128,.12);
+    color: var(--label);
+    border-radius: 980px;
+    padding: 8px 12px;
+    font-size: .76rem;
+    font-weight: 600;
+  }
+  .fx-result {
+    margin-top: 12px;
+    padding: 18px 14px;
+    border-radius: 16px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    background: rgba(0,122,255,.08);
+    color: var(--accent);
+    border: .5px solid rgba(0,122,255,.12);
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + var(--safe-b));
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    padding: 8px 4px 10px;
+    border-radius: 22px;
+    background: rgba(255,255,255,.72);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 10px 40px rgba(0,0,0,.1), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .bottom-nav button {
+    border: none;
+    background: transparent;
+    padding: 4px 0;
+    color: var(--muted);
+    font-size: .55rem;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .bottom-nav button .ic {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    transition: .2s ease;
+  }
+  .bottom-nav button svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bottom-nav button.active { color: var(--accent); }
+  .bottom-nav button.active .ic {
+    background: var(--accent-soft);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--nav-h) + var(--safe-b) + 18px);
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(30,30,32,.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 980px;
+    font-size: .8rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .map-card {
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 12px;
+    background: var(--fill-solid);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid rgba(255,255,255,.7);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .map-card .map-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .map-card .map-head h2 {
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+  .map-card .map-head span {
+    font-size: .68rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .route-map {
+    height: 280px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: .5px solid rgba(60,60,67,.1);
+    z-index: 1;
+    background: #e8eef5;
+  }
+  .route-map .leaflet-control-attribution {
+    font-size: 9px;
+    background: rgba(255,255,255,.75);
+  }
+  .pin {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 8px rgba(0,122,255,.35);
+    border: 2px solid #fff;
+  }
+  .pin.hotel { background: #34c759; }
+  .pin.night { background: #5856d6; }
+  .map-legend {
+    margin: 8px 0 0;
+    font-size: .72rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  @media (min-width: 720px) {
+    body { max-width: 430px; margin: 0 auto; }
+    .bottom-nav {
+      max-width: 410px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+    }
+  }
+</style>
+<link rel="stylesheet" href="../../app-shell.css" />
+</head>
+<body data-trip="seoul">
+
+<header class="topbar">
+  <button type="button" class="trip-brand" data-open-destinations aria-label="切换目的地">
+    <span class="brand">Seoul <span class="trip-chevron">⌄</span></span>
+    <span class="sub">韩国 · 10/2–6 · 弘济</span>
+  </button>
+  <div class="top-actions">
+    <a class="icon-btn" href="../../index.html">旅行夹</a>
+    <button type="button" class="icon-btn" id="btn-reset-checks">清空勾选</button>
+  </div>
+</header>
+
+<!-- 概览 -->
+<section class="panel active" data-panel="home" id="panel-home">
+  <div class="hero">
+    <span class="eyebrow">Seoul</span>
+    <h1>两个人的首尔短途</h1>
+    <p>宫殿 · 韩屋 · 弘大 · 盘浦 · 圣水</p>
+    <div class="chips">
+      <span class="chip">情侣 · 2 人</span>
+      <span class="chip">弘济站</span>
+      <span class="chip">预算 ¥1万</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>行程总览</h2>
+    <div class="grid2">
+      <button type="button" class="mini" data-goto="d0"><p class="d">10/2–3</p><p class="t">出发夜</p><p class="p">龙岗→HKG→ICN过夜</p></button>
+      <button type="button" class="mini" data-goto="d1"><p class="d">10/3</p><p class="t">Day1</p><p class="p">宫殿→入住→落日飞车</p></button>
+      <button type="button" class="mini" data-goto="d2"><p class="d">10/4</p><p class="t">Day2</p><p class="p">弘大⅔→盘浦→夜公演</p></button>
+      <button type="button" class="mini" data-goto="d3"><p class="d">10/5</p><p class="t">Day3</p><p class="p">DDP→圣水→COEX→飞</p></button>
+    </div>
+    <p class="muted" style="margin:10px 0 0">点卡片可跳到当天 Tabs</p>
+  </div>
+
+  <div class="card">
+    <h2>酒店 · 弘济</h2>
+    <p class="muted">3号线弘济站 · 14:00入住 / 11:00退房 · 可寄行李<br>地址约 21 Tongil-ro 37na-gil</p>
+    <div class="link-row">
+      <a class="map-btn" href="https://maps.app.goo.gl/82e5MhLKKJ2CHYje9" target="_blank" rel="noopener">打开酒店地图</a>
+    </div>
+    <p class="muted" style="margin-top:10px"><b>进城：</b>Day1 坐 <b>6002</b> 下光化门 · 回酒店可坐 <b>6005</b></p>
+  </div>
+
+  <div class="card">
+    <div class="spot-top">
+      <h2 style="margin:0">便利店</h2>
+      <button type="button" class="food-chip" data-food-area="cvs">美食</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">首尔常见四家：<b>CU</b>、<b>GS25</b>、<b>7-ELEVEN</b>、<b>emart24</b>。路上都能买。</p>
+  </div>
+
+  <div class="card">
+    <h2>关键提醒</h2>
+    <div class="check-row" data-check="tip-visa"><input type="checkbox" checked><div><h3>团签 / 护照 PDF</h3><p class="muted">已出签 · 入境出示确认书 · 签发号 E261052917</p></div></div>
+    <div class="check-row" data-check="d0-eac"><input type="checkbox" checked><div>
+      <h3>韩国入境申报</h3>
+      <p class="muted">已提交 · 两人已填 · 入境前留着邮件编号截图</p>
+      <a class="map-btn" href="https://www.e-arrivalcard.go.kr/portal/main/index.do?locale=CH" target="_blank" rel="noopener">打开官网申报</a>
+    </div></div>
+    <div class="check-row" data-check="tip-esim"><input type="checkbox" checked><div><h3>韩国 eSIM</h3><p class="muted">已买 · 出发前装好</p></div></div>
+    <div class="check-row" data-check="tip-tmoney"><input type="checkbox"><div><h3>T-money / 交通卡</h3><p class="muted">到韩后充值</p></div></div>
+    <div class="check-row" data-check="tip-plug"><input type="checkbox" checked><div><h3>欧标圆头插头</h3><p class="muted">已买 · Type C/F</p></div></div>
+  </div>
+</section>
+
+<!-- Day 0 -->
+<section class="panel" data-panel="d0" id="panel-d0">
+  <p class="day-label">Day 0 · 10/2–3</p>
+  <h2 class="day-title">上路 · 机场过夜</h2>
+  <p class="muted" style="margin-top:0">龙岗出发，红眼飞仁川，枕头在航站楼。</p>
+  <div class="card">
+    <div class="check-row slot-like" data-check="d0-1"><input type="checkbox"><div>
+      <div class="time">下午</div>
+      <h3>深圳龙岗万达出发</h3>
+      <p class="muted">地铁→过关→巴士赴 HKG · 提前约 3h 到 T2</p>
+      <span class="tag">陆路 ~3h15</span>
+    </div></div>
+    <div class="check-row" data-check="d0-2"><input type="checkbox"><div>
+      <div class="time">21:00</div>
+      <h3>UO614 · HKG T2 → ICN T1</h3>
+      <p class="muted">香港快运 · 无餐 · 核对手提尺寸</p>
+    </div></div>
+    <div class="check-row" data-check="d0-3"><input type="checkbox"><div>
+      <div class="time">凌晨</div>
+      <h3>仁川机场过夜</h3>
+      <p class="muted">找安静座位补觉到早上 · 可激活 eSIM</p>
+      <p class="note">✓ 不急着凌晨出机场</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- Day 1 -->
+<section class="panel" data-panel="d1" id="panel-d1">
+  <p class="day-label">Day 1 · 10/3 周六</p>
+  <h2 class="day-title">宫殿 · 入住 · 落日飞车</h2>
+  <p class="muted" style="margin-top:0">早进城白天逛 · 入住休息 · 晚光化门夜景巴士。</p>
+
+  <div class="map-card">
+    <div class="map-head">
+      <h2>Day1 示意路线</h2>
+      <span>静态折线 · 可缩放</span>
+    </div>
+    <div id="map-d1" class="route-map" role="img" aria-label="第一天行程示意地图"></div>
+    <p class="map-legend">蓝线沿道路示意（非地铁轨）。不含机场进城。绿=酒店 · 紫=夜间。</p>
+  </div>
+
+  <div class="card">
+    <div class="check-row" data-check="d1-1"><input type="checkbox"><div>
+      <div class="time">机场早上</div>
+      <h3>早餐在仁川</h3>
+      <p class="muted">吃饱再走 · 双背包背上逛一天</p>
+      <span class="tag food">早餐 · 机场</span>
+    </div></div>
+    <div class="check-row" data-check="d1-2"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">早班 · ~1h</div>
+        <a class="nav-chip" href="https://maps.app.goo.gl/GQh7bXeNictehQAW7" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>6002 → 光化门</h3>
+      <p class="muted">T1 1层跟指示牌 · 示例 08:33→09:35 · 约 ₩17,000/人</p>
+    </div></div>
+    <div class="check-row" data-check="d1-buy"><input type="checkbox"><div>
+      <div class="time">到光化门就办</div>
+      <div class="spot-top">
+        <h3>买「落日飞车」票 ★</h3>
+        <span class="wx-chip" title="Open-Meteo · 首尔 10/3">傍晚转晴 · 晚约18° · 无雨</span>
+      </div>
+      <p class="muted">城市观光巴士夜景线 · 光化门上车也在光化门结束 · 一班程 <b>19:00</b></p>
+      <p class="muted">售票处约在 <b>5 号线光化门站 6 号口</b> 前 · 也可提前网约（KKday / 官网）</p>
+      <span class="tag">须预约</span>
+      <p class="note">10/3 预报：白天约 21°/11° · 午后多云、18:00 后转晴 · 19:00 约 18°、晴，20:00 约 17° · 降雨 0% · 适合坐 · 出发前再核对</p>
+    </div></div>
+    <div class="check-row" data-check="d1-3"><input type="checkbox"><div>
+      <div class="time">上午</div>
+      <h3>光化门广场 → 景福宫</h3>
+      <p class="muted">中轴主殿即可 · 韩服可免票（可选）</p>
+      <span class="tag">必去</span>
+    </div></div>
+    <div class="check-row" data-check="d1-4"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">午间</div>
+        <button type="button" class="food-chip" data-food-area="d1-bukchon">美食</button>
+      </div>
+      <h3>三清洞 → 北村韩屋村</h3>
+      <p class="muted">同片区步行 · 午餐自选</p>
+      <span class="tag food">午餐 · 三清洞/北村</span>
+    </div></div>
+    <div class="check-row" data-check="d1-5"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">14:00 后</div>
+        <a class="nav-chip" href="https://maps.app.goo.gl/82e5MhLKKJ2CHYje9" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>北村 → 安国 → 弘济入住</h3>
+      <p class="muted">步行~10min → 3号线大化方向 4站 → 弘济再走~5min</p>
+    </div></div>
+    <div class="check-row" data-check="d1-6"><input type="checkbox"><div>
+      <div class="time">入住后</div>
+      <h3>洗漱 · 休息</h3>
+      <p class="muted">睡一小会儿 · 约 <b>18:00 前</b> 再出门回光化门</p>
+      <span class="tag food">简餐可酒店附近</span>
+    </div></div>
+    <div class="check-row" data-check="d1-7"><input type="checkbox"><div>
+      <div class="time">18:20–19:00</div>
+      <h3>回光化门 · 取票上车</h3>
+      <p class="muted">弘济 3 号线 → 安国/景福宫/钟路3街换线到光化门 · <b>18:30 前到售票处</b></p>
+      <span class="tag">天气好再坐</span>
+    </div></div>
+    <div class="check-row" data-check="d1-8"><input type="checkbox"><div>
+      <div class="time">19:00–~21:00</div>
+      <h3>落日飞车（夜景线）</h3>
+      <p class="muted">光化门发 · 同站收 · 约 1.5–2h · 汉江 / 南山塔（可下车拍 20–30min）等</p>
+      <p class="note">南山塔日落亮到 23:00 · 颜色跟当天超细粉尘：蓝好 / 绿一般 / 黄差 / 红很差 · 开天节没有另发特别色 · 上层带一件薄外套</p>
+      <span class="tag">Tour04 夜景</span>
+    </div></div>
+    <div class="check-row" data-check="d1-9"><input type="checkbox"><div>
+      <div class="time">下车后 ~30min</div>
+      <h3>清溪川夜逛</h3>
+      <p class="muted">终点附近清溪广场 / 清溪川走一圈 · 约半小时</p>
+      <span class="tag">轻松收尾</span>
+    </div></div>
+    <div class="check-row" data-check="d1-10"><input type="checkbox"><div>
+      <div class="time">约 21:30+</div>
+      <h3>回弘济酒店</h3>
+      <p class="muted">光化门 5 号线 → 钟路 3 街换 3 号线 → 弘济</p>
+    </div></div>
+    <div class="food-box"><b>美食位：</b>午餐 ______ · 入住简餐 ______ · 清溪川附近 ______</div>
+  </div>
+</section>
+
+<!-- Day 2 -->
+<section class="panel" data-panel="d2" id="panel-d2">
+  <p class="day-label">Day 2 · 10/4 周日</p>
+  <h2 class="day-title">弘大 · 盘浦 · 夜公演</h2>
+  <p class="muted" style="margin-top:0">白天逛约 ⅔ · 傍晚盘浦 · 夜归顺路弘大街演。</p>
+  <div class="card">
+    <div class="check-row" data-check="d2-0"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">酒店出发</div>
+        <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=Hongik+University+Station%2C+Mapo-gu%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>弘济 → 弘大入口</h3>
+      <p class="muted">3 号线 → 乙支路 3 街换 2 号线 → 弘大入口</p>
+    </div></div>
+    <div class="check-row" data-check="d2-1"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">白天 –16:30</div>
+        <button type="button" class="food-chip" data-food-area="d2-hongdae">美食</button>
+      </div>
+      <h3>弘大白天 · 约三分之二</h3>
+      <p class="muted"><b>①</b> 延南/北边 · 下午茶美食　·　<b>②</b> 吃饭休闲　·　顺带专辑店</p>
+      <p class="muted">③ 逛街看公演、④ club 留给晚上（club 可跳过）</p>
+      <span class="tag">专辑 1–2 张</span>
+      <span class="tag food">午餐 / 下午茶</span>
+      <p class="note">WITHMUU 4 口 · Beluga 9 口 · 白天先 ①②，③ 晚再补</p>
+    </div></div>
+    <div class="check-row" data-check="d2-2"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">16:30 动身</div>
+        <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=40+Sinbanpo-ro+11-gil%2C+Seocho+District%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>前往盘浦汉江公园</h3>
+      <p class="muted">地铁 9 号线 <b>新盘浦站</b> · 或公交 <b>盘浦大桥南端</b></p>
+      <span class="tag">Banpo Hangang Park</span>
+      <p class="note">✓ 弘大 2 号线 → 堂山换 9 号线 → 新盘浦</p>
+    </div></div>
+    <div class="check-row" data-check="d2-3"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">18:00</div>
+        <button type="button" class="food-chip" data-food-area="d2-banpo">晚餐 · 汉江拉面</button>
+      </div>
+      <h3>左边 · 散步看日落</h3>
+      <p class="muted">西侧 <b>西来岛（서래섬）</b> · 约 18:10 日落</p>
+      <span class="tag">左 · 日落</span>
+      <span class="tag food">晚餐 · 汉江拉面</span>
+    </div></div>
+    <div class="check-row" data-check="d2-4"><input type="checkbox"><div>
+      <div class="time">19:00 → 19:30</div>
+      <h3>右边 · 月光彩虹喷泉</h3>
+      <p class="muted">东侧盘浦大桥 · 19:00 占位 · <b>19:30</b> 首场（约 20 分钟）</p>
+      <span class="tag">右 · 喷泉</span>
+      <p class="note">淡季周日：19:30 / 20:00 / 20:30 / 21:00</p>
+    </div></div>
+    <div class="check-row" data-check="d2-5"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">喷泉后 · 顺路</div>
+        <div class="chip-row">
+          <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=Hongik+University+Station%2C+Mapo-gu%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航 · 弘大</a>
+          <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=21+Tongil-ro+37na-gil%2C+Seodaemun-gu%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">回酒店</a>
+        </div>
+      </div>
+      <h3>回程经弘大 · 夜街演</h3>
+      <p class="muted">新盘浦 → 堂山换 2 号 → <b>弘大入口</b> · ③ 逛街看公演区 · 街边 busking</p>
+      <span class="tag">③ 夜公演</span>
+      <span class="tag food">晚餐 · 弘大</span>
+      <p class="note">看够后再 2→3 号线回弘济酒店</p>
+    </div></div>
+    <div class="food-box"><b>美食位：</b>①下午茶 ______ · ②午餐 ______ · 盘浦 汉江拉面 · 夜弘大 ______</div>
+  </div>
+</section>
+
+<!-- Day 3 -->
+<section class="panel" data-panel="d3" id="panel-d3">
+  <p class="day-label">Day 3 · 10/5 周一</p>
+  <h2 class="day-title">DDP · 圣水 · COEX</h2>
+  <p class="muted" style="margin-top:0">2 号线东线一路顺下去，傍晚从三成赴仁川。</p>
+  <div class="card">
+    <div class="check-row" data-check="d3-1"><input type="checkbox"><div>
+      <div class="time">11:00 前</div>
+      <h3>退房 · 轻装出发</h3>
+      <p class="muted">可问前台暂存 · 核护照/团签/机票</p>
+    </div></div>
+    <div class="check-row" data-check="d3-2"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">11:30–13:30</div>
+        <div class="chip-row">
+          <button type="button" class="food-chip" data-food-area="d3-ddp">美食</button>
+          <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=281+Eulji-ro%2C+Jung+District%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+        </div>
+      </div>
+      <h3>东大门 DDP</h3>
+      <p class="muted">建筑本身就是景 · 不必钻批发楼 · 午餐顺路</p>
+      <span class="tag food">午餐 · 东大门</span>
+      <p class="note">✓ 弘济 3 号线 → 乙支路 3 街换 2 号线 → 东大门历史文化公园</p>
+    </div></div>
+    <div class="check-row" data-check="d3-3"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">13:30–15:30</div>
+        <div class="chip-row">
+          <a class="food-chip" href="https://www.google.com/maps/place/POD+RITUAL+%EC%84%B1%EC%88%98/data=!4m13!1m7!2m6!1z5ZKW5ZWh!3m4!2z5Zyj5rC05rSeIFllb25tdWphbmctZ2lsLCBTZW9uZ2RvbmctZ3UsIFNlb3VsLCDpn6nlm70!3s0x357ca5006ffcead3:0x87c9d6173ff74f72!4m1!4s8Q99G3R4%2BWFRJ9M4!3m4!1s0x357ca556061cc911:0xba458a844d260b04!15sCgblkpbllaFaCCIG5ZKW5ZWhkgEEY2FmZeABAA!16s%2Fg%2F11nj5763hd!20s8Q99G3V4%2B9F3M324?entry=ttu&g_ep=EgoyMDI2MDkyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener">咖啡</a>
+          <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=Yeonmujang-gil%2C+Seongdong-gu%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+        </div>
+      </div>
+      <h3>圣水洞</h3>
+      <p class="muted">同线继续东行 · 工业风咖啡 · 慢慢走</p>
+      <span class="tag food">咖啡 · 圣水</span>
+      <p class="note">✓ 2 号线往建大/蚕室方向 · 约 6–7 站</p>
+    </div></div>
+    <div class="check-row" data-check="d3-4"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">15:30–16:30</div>
+        <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=Starfield+COEX+Mall+B1%2C+513+Yeongdong-daero%2C+Gangnam+District%2C+Seoul%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>COEX · 星空图书馆</h3>
+      <p class="muted">三成站 · 拍照 30–50 分钟够 · 别耗赴机缓冲</p>
+      <p class="note">✓ 圣水 2 号线继续 · 约 4 站到三成 · 5/6 号口</p>
+    </div></div>
+    <div class="check-row" data-check="d3-5"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">17:00–18:00</div>
+        <a class="nav-chip" href="https://www.google.com/maps/dir/?api=1&destination=Incheon+International+Airport+Terminal+1%2C+Incheon%2C+South+Korea&travelmode=transit" target="_blank" rel="noopener">导航</a>
+      </div>
+      <h3>动身赴仁川</h3>
+      <p class="muted">22:30 起飞 · 建议此前后离开 · AREX 更稳</p>
+      <p class="note">✓ 三成 2 号线 → 首尔站换 AREX · 宁早勿赶</p>
+    </div></div>
+    <div class="check-row" data-check="d3-6"><input type="checkbox"><div>
+      <div class="spot-top">
+        <div class="time">22:30→</div>
+        <button type="button" class="food-chip" data-customs-open>行李</button>
+      </div>
+      <h3>UO615 · ICN → HKG T1</h3>
+      <p class="muted">落地后香港机场过夜 · 化妆品别整箱同款</p>
+    </div></div>
+    <div class="food-box"><b>美食位：</b>东大门 유가네닭갈비 · 圣水咖啡 ______ · 赴机前 ______</div>
+  </div>
+</section>
+
+<!-- Day 4 -->
+<section class="panel" data-panel="d4" id="panel-d4">
+  <p class="day-label">Day 4 · 10/6</p>
+  <h2 class="day-title">HKG 过夜 · 回家</h2>
+  <p class="muted" style="margin-top:0">先睡够，再过关回龙岗。</p>
+  <div class="card">
+    <div class="check-row" data-check="d4-1"><input type="checkbox"><div>
+      <div class="time">上午</div>
+      <h3>HKG T1 → 龙岗万达</h3>
+      <p class="muted">注意是 <b>T1</b>（去程从 T2）· 按白天班次巴士/地铁</p>
+      <span class="tag food">早餐 · 机场或过关后</span>
+    </div></div>
+  </div>
+</section>
+
+<!-- 汇率 -->
+<section class="panel" data-panel="fx" id="panel-fx">
+  <p class="day-label">工具</p>
+  <h2 class="day-title">汇率换算</h2>
+  <p class="muted" style="margin-top:0">离线可用 · 汇率可手改（会记住）</p>
+
+  <div class="card">
+    <div class="fx-row">
+      <div class="fx-field">
+        <label>金额</label>
+        <input id="fx-amount" type="number" inputmode="decimal" value="100" />
+      </div>
+      <button type="button" class="swap-btn" id="fx-swap" title="对调">⇄</button>
+      <div class="fx-field">
+        <label>方向</label>
+        <select id="fx-dir">
+          <option value="cny-krw">人民币 → 韩元</option>
+          <option value="krw-cny">韩元 → 人民币</option>
+          <option value="hkd-krw">港币 → 韩元</option>
+          <option value="krw-hkd">韩元 → 港币</option>
+          <option value="cny-hkd">人民币 → 港币</option>
+          <option value="hkd-cny">港币 → 人民币</option>
+        </select>
+      </div>
+    </div>
+    <div class="quick">
+      <button type="button" data-amt="17">巴士 ₩1.7万</button>
+      <button type="button" data-amt="10000">₩1万</button>
+      <button type="button" data-amt="50000">₩5万</button>
+      <button type="button" data-amt="100">¥100</button>
+      <button type="button" data-amt="500">¥500</button>
+    </div>
+    <div class="fx-result" id="fx-out">—</div>
+  </div>
+
+  <div class="card">
+    <h2>参考汇率（可改）</h2>
+    <p class="muted">默认按 2026-09-24 外汇中间价，出行前以银行/兑换点为准。</p>
+    <div class="rate-edit">
+      <label class="muted">1 人民币 = <input id="rate-cny-krw" type="number" inputmode="decimal" step="0.01" /> 韩元</label>
+      <label class="muted">1 港币 = <input id="rate-hkd-krw" type="number" inputmode="decimal" step="0.01" /> 韩元</label>
+      <label class="muted">1 人民币 = <input id="rate-cny-hkd" type="number" inputmode="decimal" step="0.0001" /> 港币</label>
+    </div>
+    <button type="button" class="icon-btn" id="fx-save" style="margin-top:10px">保存汇率</button>
+    <button type="button" class="icon-btn" id="fx-reset" style="margin-top:10px">恢复默认</button>
+  </div>
+
+  <div class="card">
+    <h2>穷游速查</h2>
+    <p class="muted" id="fx-cheat">—</p>
+  </div>
+</section>
+
+<nav class="bottom-nav" aria-label="主导航">
+  <button type="button" class="active" data-nav="home">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+    </span>
+    总览
+  </button>
+  <button type="button" data-nav="d0">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 12h11"/><path d="m10 8 4 4-4 4"/><path d="M16.5 7.5c2.2 1.2 3.5 2.6 3.5 4.5s-1.3 3.3-3.5 4.5"/><path d="M3 17.5h3.5A3.5 3.5 0 0 0 10 14"/></svg>
+    </span>
+    出发
+  </button>
+  <button type="button" data-nav="d1">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V9l6-4 6 4v11"/><path d="M10 20v-5h4v5"/><path d="M9 12h.01M15 12h.01M12 12h.01"/></svg>
+    </span>
+    第一天
+  </button>
+  <button type="button" data-nav="d2">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="8.5" cy="16.5" r="2.5"/><circle cx="17" cy="15" r="2"/><path d="M11 16.5V7.2l8-1.7V15"/><path d="M11 10.5 19 8.8"/></svg>
+    </span>
+    第二天
+  </button>
+  <button type="button" data-nav="d3">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 20V9l4-3 4 3 4-3 4 3v11"/><path d="M4 20h16"/><path d="M8 20v-5h3v5M13 20v-5h3v5"/></svg>
+    </span>
+    第三天
+  </button>
+  <button type="button" data-nav="d4">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M14 12H4"/><path d="m8 8-4 4 4 4"/><path d="M14 7.5c2.8 0 5 2 5 4.5s-2.2 4.5-5 4.5"/><path d="M20 7v10"/></svg>
+    </span>
+    返程
+  </button>
+  <button type="button" data-nav="fx">
+    <span class="ic" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9"/><path d="M9.6 9.2c.6-.7 1.5-1 2.4-1 1.5 0 2.5.8 2.5 2s-1 1.8-2.5 2.1c-1.6.3-2.6.9-2.6 2.2s1.1 2 2.6 2c1 0 1.9-.4 2.5-1.1"/></svg>
+    </span>
+    换汇
+  </button>
+</nav>
+
+<div class="food-sheet" id="food-sheet">
+  <div class="food-bar">
+    <button type="button" class="food-back" data-food-close>返回</button>
+    <h2 id="food-title">美食</h2>
+  </div>
+  <div id="food-list"></div>
+</div>
+
+<div class="food-sheet" id="customs-sheet">
+  <div class="food-bar">
+    <button type="button" class="food-back" data-customs-close>返回</button>
+    <h2>返程行李</h2>
+  </div>
+  <div id="customs-list">
+    <article class="tip-card">
+      <h3>卡在哪</h3>
+      <p>这条线是仁川 → 香港过夜 → 再回龙岗。自用化妆品在韩国出境、香港入境通常没事。博主被查，多半是<strong>从香港进内地</strong>的时候。</p>
+    </article>
+    <article class="tip-card">
+      <h3>免税额度</h3>
+      <ul>
+        <li>年满 18 岁、从港澳进境的居民：境外买的个人合理自用，总值 <b>¥12,000 以内</b>免税（2024 年第 7 号公告，2024-08 起各口岸）。</li>
+        <li>若在口岸进境免税店再买，连同境外物品合计 <b>¥15,000</b>。</li>
+        <li>超出只对超出部分征税；一件拆不开的按整件征税。</li>
+        <li>15 天内多次往返港澳，只放行旅途必需品。你们这次单程，按 1.2 万。</li>
+      </ul>
+    </article>
+    <article class="tip-card">
+      <h3 class="warn">化妆品为什么会被卡</h3>
+      <p>2025-04-01 起（海关总署令第 276 号）不再按「几瓶」卡死，但必须<strong>合理自用</strong>。同款未拆封堆很多、看着像转卖，就按货物办：征税、退运，严重的还可能处罚。</p>
+      <ul>
+        <li>两人自用、不同品类几套：一般可以。</li>
+        <li>整箱同一款面膜 / 精华：容易被拦。</li>
+        <li>超额度后，普通化妆品综合税率约 20%；单价 ≥10 元/毫升或 ≥15 元/片的高档化妆品约 50%。</li>
+      </ul>
+    </article>
+    <article class="tip-card">
+      <h3>别带进内地</h3>
+      <p>农业农村部、海关总署公告第 470 号：新鲜水果蔬菜、肉类及肉制品、奶和奶制品、蛋、带土鲜人参、种子。韩式火腿、奶酪、鲜奶、水果都算。密封干零食、茶、泡面、干燥红参自用少量通常可以，现场仍可能抽查。</p>
+    </article>
+    <article class="tip-card">
+      <h3 class="warn">快运：超重就要托运</h3>
+      <p>UO615 是香港快运。市区买的水乳单瓶超过 100 毫升，不能手提过安检，只能托运。安检后免税店的封口袋没拆，才可以带上飞机。</p>
+      <ul>
+        <li>轻便飞 / 随心飞：只含一件小包 40×25×20 厘米，一共 7 公斤。头顶箱要另买。</li>
+        <li>经济飞 / 无忧飞：可多一件登机箱 56×36×23，加上小包仍一共 7 公斤。</li>
+        <li>闸口才查出超重超件，每件改托运约 800 港币。网上提前买 20 公斤托运大约 310 港币起，机场更贵。</li>
+      </ul>
+      <p class="muted" style="margin-top:8px">以客票上的票价种类为准，值机前再对一次官网。</p>
+    </article>
+    <article class="tip-card">
+      <h3>这趟怎么买</h3>
+      <ul>
+        <li>先看客票是不是轻便飞。大瓶护肤品要么少买、塞进 7 公斤，要么提前买托运，别拖到闸口。</li>
+        <li>化妆品按两人自己用，留小票，别为了凑 1.2 万塞满。</li>
+        <li>韩国现金超过 1 万美元要向韩国海关申报。</li>
+        <li>回龙岗过关被问，说自用即可。</li>
+      </ul>
+      <p class="muted" style="margin-top:8px">依据截至 2026-09 仍有效的上述公告。现场以当班海关为准。</p>
+    </article>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../../app-shell.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function () {
+  const DEFAULTS = {
+    cnyKrw: 203.1,
+    hkdKrw: 174.8,
+    cnyHkd: 1.162
+  };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 1600);
+  }
+
+  /* —— Day1 静态示意路线（Leaflet + 沿路折线） —— */
+    const DAY1_PATH = [[37.575357,126.976384],[37.575444,126.976225],[37.575583,126.975983],[37.575664,126.975802],[37.575725,126.975603],[37.575767,126.975337],[37.575807,126.974275],[37.575985,126.974249],[37.576441,126.974196],[37.576773,126.974132],[37.577008,126.974097],[37.577504,126.974023],[37.578269,126.973924],[37.578748,126.973877],[37.578766,126.974122],[37.578721,126.974353],[37.578724,126.97483],[37.578714,126.975123],[37.578726,126.975845],[37.578692,126.976112],[37.578885,126.976303],[37.578992,126.976481],[37.578982,126.976788],[37.578975,126.977005],[37.579156,126.97719],[37.578975,126.977005],[37.578982,126.976788],[37.578991,126.976485],[37.578922,126.976308],[37.578711,126.976126],[37.578726,126.975845],[37.578714,126.975123],[37.578724,126.97483],[37.578721,126.974353],[37.578766,126.974122],[37.578751,126.973915],[37.578926,126.973848],[37.579317,126.973819],[37.579764,126.973778],[37.580575,126.973706],[37.581808,126.973681],[37.582992,126.973671],[37.583209,126.973727],[37.583369,126.973796],[37.583496,126.973885],[37.583762,126.975417],[37.583773,126.97566],[37.583789,126.976303],[37.583786,126.976514],[37.583751,126.976991],[37.583705,126.977359],[37.583588,126.9783],[37.58352,126.978781],[37.5835,126.979],[37.58347,126.979283],[37.583442,126.979464],[37.583265,126.979573],[37.583118,126.979727],[37.582885,126.979943],[37.582754,126.980033],[37.582572,126.980111],[37.582375,126.980166],[37.581981,126.980174],[37.581797,126.980626],[37.58168,126.980777],[37.581558,126.980898],[37.581415,126.981022],[37.581383,126.981281],[37.581227,126.981504],[37.581022,126.981593],[37.581044,126.981838],[37.581075,126.982172],[37.581425,126.982237],[37.581665,126.982168],[37.58187,126.982158],[37.58208,126.982162],[37.582567,126.982207],[37.582778,126.982215],[37.583033,126.982237],[37.583523,126.982263],[37.583729,126.98228],[37.583865,126.982351],[37.583972,126.982479],[37.58404,126.982616],[37.584253,126.982757],[37.584579,126.98298],[37.584676,126.983399],[37.584427,126.98346],[37.58441,126.98368],[37.584326,126.983847],[37.584046,126.984098],[37.584222,126.984439],[37.584144,126.984628],[37.584048,126.985163],[37.583683,126.985153],[37.583338,126.985142],[37.582806,126.98513],[37.582547,126.985124],[37.5818,126.985086],[37.581459,126.985075],[37.58126,126.985071],[37.580968,126.98506],[37.580607,126.985057],[37.580164,126.985038],[37.579616,126.98502],[37.579382,126.985016],[37.5792,126.98509],[37.579063,126.985172],[37.578795,126.985277],[37.578447,126.985419],[37.578219,126.985506],[37.577883,126.985664],[37.577516,126.985837],[37.57703,126.986084],[37.576837,126.986196],[37.576682,126.985893],[37.576516,126.985489],[37.576178,126.984825],[37.576022,126.984431],[37.575888,126.984049],[37.575822,126.983877],[37.575772,126.983626],[37.575657,126.983175],[37.575632,126.982957],[37.575648,126.982605],[37.575802,126.9817],[37.575836,126.981449],[37.575926,126.980781],[37.575959,126.980189],[37.575956,126.979961],[37.575928,126.979713],[37.575856,126.979213],[37.575823,126.978878],[37.575721,126.978172],[37.575657,126.977892],[37.575536,126.977652],[37.575412,126.97744],[37.575305,126.977237],[37.575257,126.977062],[37.575254,126.976781],[37.575292,126.97655],[37.575381,126.976335],[37.575514,126.976112],[37.575629,126.975891],[37.5757,126.975693],[37.575753,126.975469],[37.575807,126.974275],[37.575828,126.97395],[37.57586,126.973479],[37.5759,126.973149],[37.57594,126.972901],[37.576004,126.972611],[37.576025,126.972412],[37.576086,126.971926],[37.57611,126.971492],[37.576128,126.97092],[37.576134,126.970364],[37.576138,126.970018],[37.576136,126.969763],[37.576055,126.969431],[37.575963,126.969287],[37.575874,126.969146],[37.575728,126.968917],[37.574816,126.967687],[37.574697,126.967547],[37.574574,126.96737],[37.574447,126.967103],[37.574276,126.966526],[37.574145,126.966058],[37.574036,126.965715],[37.573946,126.965516],[37.573771,126.965243],[37.573569,126.965004],[37.572592,126.963924],[37.572508,126.963632],[37.572494,126.963169],[37.572535,126.962457],[37.572551,126.96182],[37.572577,126.961176],[37.572596,126.960848],[37.5726,126.960484],[37.572609,126.960271],[37.572627,126.960082],[37.572829,126.959744],[37.573014,126.959569],[37.574405,126.958112],[37.575016,126.957325],[37.57522,126.957136],[37.5756,126.956741],[37.575828,126.956473],[37.575982,126.956313],[37.576323,126.955975],[37.576685,126.955714],[37.577492,126.955104],[37.57763,126.95498],[37.578352,126.954336],[37.578874,126.953778],[37.579392,126.953278],[37.580143,126.952492],[37.580493,126.952082],[37.581196,126.951148],[37.581317,126.951017],[37.581644,126.950816],[37.582021,126.950639],[37.582282,126.950466],[37.582741,126.950243],[37.583088,126.950076],[37.583227,126.949999],[37.583509,126.949812],[37.583909,126.94951],[37.584276,126.94914],[37.584588,126.948821],[37.584657,126.948686],[37.585062,126.948298],[37.585331,126.948055],[37.585558,126.947833],[37.586282,126.947059],[37.586521,126.946826],[37.586991,126.946373],[37.58728,126.946065],[37.587536,126.945821],[37.587693,126.945646],[37.588191,126.945052],[37.588435,126.944711],[37.589001,126.944047],[37.589648,126.943236],[37.589998,126.942798],[37.59014,126.942651],[37.590602,126.942221],[37.590905,126.941991],[37.591366,126.941692],[37.591571,126.941539],[37.591486,126.941338],[37.591314,126.941474],[37.591038,126.941675],[37.59021,126.942392],[37.589719,126.942895],[37.589599,126.943037],[37.589291,126.943467],[37.588907,126.943899],[37.588673,126.944181],[37.588415,126.9445],[37.588196,126.94479],[37.587817,126.945296],[37.58747,126.94567],[37.587346,126.945798],[37.58692,126.94624],[37.586754,126.946409],[37.58658,126.946588],[37.58646,126.94671],[37.58622,126.94696],[37.586083,126.947103],[37.58578,126.9474],[37.585255,126.947904],[37.584974,126.948187],[37.584596,126.948597],[37.584462,126.948748],[37.584097,126.949098],[37.583893,126.949292],[37.583767,126.949413],[37.583438,126.949659],[37.583122,126.949882],[37.582707,126.950128],[37.58188,126.95053],[37.581616,126.950688],[37.581471,126.950778],[37.581289,126.950915],[37.581098,126.951062],[37.58069,126.951564],[37.580414,126.951915],[37.5802,126.952158],[37.579961,126.95244],[37.579616,126.952787],[37.57949,126.95291],[37.57832,126.954109],[37.577497,126.954821],[37.577206,126.955076],[37.576619,126.955589],[37.575882,126.95616],[37.575737,126.956316],[37.575502,126.956583],[37.57536,126.956738],[37.575059,126.95712],[37.574341,126.957997],[37.573674,126.958748],[37.572401,126.959967],[37.572277,126.96008],[37.572088,126.96025],[37.572176,126.960388],[37.572238,126.960526],[37.572315,126.960774],[37.57235,126.960949],[37.572368,126.961227],[37.57237,126.961664],[37.572351,126.962487],[37.572334,126.963437],[37.572339,126.963767],[37.572371,126.964023],[37.572471,126.964252],[37.573486,126.96534],[37.573692,126.965543],[37.57381,126.965691],[37.573942,126.965905],[37.574032,126.96612],[37.57422,126.966716],[37.574306,126.967011],[37.57449,126.967394],[37.574571,126.967529],[37.575503,126.968801],[37.575807,126.96927],[37.575926,126.969547],[37.57596,126.969756],[37.575977,126.970046],[37.575969,126.970351],[37.575975,126.970677],[37.575964,126.971142],[37.575953,126.971424],[37.575935,126.971764],[37.575895,126.972227],[37.575816,126.972633],[37.575749,126.973331],[37.575712,126.973714],[37.575673,126.974292],[37.57566,126.974675],[37.575663,126.975311],[37.575652,126.975516],[37.575618,126.975699],[37.575547,126.975902],[37.575433,126.976096],[37.575301,126.976298],[37.575218,126.976462],[37.575172,126.97662],[37.575138,126.976855],[37.575161,126.977068],[37.575281,126.977172],[37.575245,126.976918],[37.575267,126.976665],[37.57533,126.976441],[37.575444,126.976225],[37.575583,126.975983],[37.575664,126.975802],[37.575725,126.975603],[37.575767,126.975337],[37.575807,126.974275],[37.575828,126.97395],[37.57586,126.973479],[37.5759,126.973149],[37.57594,126.972901],[37.576004,126.972611],[37.576025,126.972412],[37.576086,126.971926],[37.57611,126.971492],[37.576128,126.97092],[37.576134,126.970364],[37.576138,126.970018],[37.576136,126.969763],[37.576055,126.969431],[37.575963,126.969287],[37.575874,126.969146],[37.575728,126.968917],[37.574887,126.970209],[37.574766,126.97042],[37.574566,126.970863],[37.574418,126.971255],[37.574285,126.971863],[37.574205,126.972169],[37.574041,126.972692],[37.573101,126.972654],[37.572686,126.972637],[37.572134,126.972615],[37.57181,126.972602],[37.571606,126.972594],[37.570189,126.972549],[37.570077,126.974455],[37.57009,126.974857],[37.5701,126.975179],[37.570111,126.975511],[37.570133,126.97684],[37.570137,126.977065],[37.57014,126.977303],[37.570145,126.977555],[37.570141,126.978433],[37.569332,126.978411],[37.569363,126.977882],[37.569382,126.977593],[37.569333,126.977415],[37.569131,126.977434],[37.569092,126.977597],[37.569072,126.977886],[37.569044,126.978294],[37.568985,126.979141],[37.569252,126.979303],[37.569734,126.979318],[37.570058,126.979337],[37.570263,126.979338],[37.570267,126.978974],[37.570272,126.978591],[37.570277,126.977602],[37.57028,126.977358],[37.57028,126.977076],[37.570279,126.976839],[37.570278,126.976563],[37.570274,126.975599],[37.570225,126.974994],[37.570203,126.974715],[37.570197,126.973862],[37.570194,126.973268],[37.570189,126.972549],[37.570186,126.971956],[37.570063,126.971646],[37.569985,126.971447],[37.569819,126.971157],[37.569481,126.970662],[37.56931,126.970408],[37.569099,126.970149],[37.568961,126.970025],[37.568368,126.969107],[37.568101,126.968832],[37.567571,126.968325],[37.567105,126.967859],[37.566821,126.96754],[37.566557,126.967264],[37.566322,126.967018],[37.566266,126.966767],[37.566248,126.96654],[37.56629,126.966346],[37.567184,126.965466],[37.567346,126.965302],[37.568445,126.964246],[37.568649,126.964095],[37.569253,126.963556],[37.569857,126.962943],[37.570445,126.962237],[37.570947,126.961745],[37.571053,126.96163],[37.571857,126.96071],[37.572176,126.960388],[37.572351,126.960226],[37.572624,126.959974],[37.572829,126.959744],[37.573014,126.959569],[37.574405,126.958112],[37.575016,126.957325],[37.57522,126.957136],[37.5756,126.956741],[37.575828,126.956473],[37.575982,126.956313],[37.576323,126.955975],[37.576685,126.955714],[37.577492,126.955104],[37.57763,126.95498],[37.578352,126.954336],[37.578874,126.953778],[37.579392,126.953278],[37.580143,126.952492],[37.580493,126.952082],[37.581196,126.951148],[37.581317,126.951017],[37.581644,126.950816],[37.582021,126.950639],[37.582282,126.950466],[37.582741,126.950243],[37.583088,126.950076],[37.583227,126.949999],[37.583509,126.949812],[37.583909,126.94951],[37.584276,126.94914],[37.584588,126.948821],[37.584657,126.948686],[37.585062,126.948298],[37.585331,126.948055],[37.585558,126.947833],[37.586282,126.947059],[37.586521,126.946826],[37.586991,126.946373],[37.58728,126.946065],[37.587536,126.945821],[37.587693,126.945646],[37.588191,126.945052],[37.588435,126.944711],[37.588575,126.944728]]
+;
+  const DAY1_ROUTE = [
+    { name: "光化门", time: "上午 · 买票", lat: 37.5759, lng: 126.9768 },
+    { name: "景福宫", time: "上午", lat: 37.5796, lng: 126.9770 },
+    { name: "三清洞", time: "午间", lat: 37.5847, lng: 126.9834 },
+    { name: "北村韩屋", time: "午间", lat: 37.5815, lng: 126.9850 },
+    { name: "弘济酒店", time: "14:00+ 入住", lat: 37.5885, lng: 126.9448, kind: "hotel" },
+    { name: "光化门上车", time: "19:00 落日飞车", lat: 37.5759, lng: 126.9768, kind: "night" },
+    { name: "清溪川", time: "下车后 ~30min", lat: 37.5691, lng: 126.9783, kind: "night" },
+    { name: "回弘济", time: "约 21:30+", lat: 37.5885, lng: 126.9448, kind: "hotel" }
+  ];
+
+  let mapD1 = null;
+  let mapD1Ready = false;
+
+  function drawDay1Route(pathLatLngs) {
+    const el = $("#map-d1");
+    if (!el || mapD1 || typeof L === "undefined") return;
+    mapD1 = L.map(el, {
+      zoomControl: true,
+      attributionControl: true,
+      scrollWheelZoom: false
+    });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: "abcd",
+      maxZoom: 19
+    }).addTo(mapD1);
+
+    const line = (pathLatLngs && pathLatLngs.length > 1) ? pathLatLngs : (DAY1_PATH.length > 1 ? DAY1_PATH : DAY1_ROUTE.map(p => [p.lat, p.lng]));
+
+    L.polyline(line, {
+      color: "#007aff",
+      weight: 4,
+      opacity: 0.88,
+      lineJoin: "round",
+      lineCap: "round"
+    }).addTo(mapD1);
+
+    DAY1_ROUTE.forEach((p, i) => {
+      const kind = p.kind || "";
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="pin${kind ? " " + kind : ""}">${i + 1}</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -14]
+      });
+      L.marker([p.lat, p.lng], { icon })
+        .addTo(mapD1)
+        .bindPopup(`<b>${i + 1}. ${p.name}</b><br><span style="color:#8e8e93">${p.time}</span>`);
+    });
+
+    mapD1.fitBounds(line, { padding: [28, 28], maxZoom: 14 });
+    mapD1Ready = true;
+  }
+
+  function initDay1Map() {
+    if (mapD1 || typeof L === "undefined") return;
+    drawDay1Route(typeof DAY1_PATH !== "undefined" ? DAY1_PATH : null);
+  }
+
+  function refreshDay1Map() {
+    if (!mapD1) initDay1Map();
+    else setTimeout(() => mapD1.invalidateSize(), 80);
+  }
+
+  function showPanel(id) {
+    $$(".panel").forEach(p => p.classList.toggle("active", p.dataset.panel === id));
+    $$(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.nav === id));
+    location.hash = id;
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+    if (id === "d1") refreshDay1Map();
+  }
+
+  $$(".bottom-nav button").forEach(btn => {
+    btn.addEventListener("click", () => showPanel(btn.dataset.nav));
+  });
+  $$("[data-goto]").forEach(btn => {
+    btn.addEventListener("click", () => showPanel(btn.dataset.goto));
+  });
+
+  // restore hash
+  const hash = (location.hash || "#home").slice(1);
+  if ($(`[data-panel="${hash}"]`)) showPanel(hash);
+  else if ($("#map-d1") && $(".panel.active")?.dataset.panel === "d1") refreshDay1Map();
+
+  // 预加载：切到第一天时再 init；若直接打开 #d1 已在 showPanel 处理
+  window.addEventListener("load", () => {
+    if ((location.hash || "").slice(1) === "d1") refreshDay1Map();
+  });
+
+  // checkboxes
+  const CHECK_KEY = "seoul-guide-checks-v1";
+  const DEFAULT_DONE = { "tip-visa": true, "tip-esim": true, "tip-plug": true, "d0-eac": true };
+  function loadChecks() {
+    try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch { return {}; }
+  }
+  function saveChecks(map) {
+    localStorage.setItem(CHECK_KEY, JSON.stringify(map));
+  }
+  function applyChecks() {
+    const map = loadChecks();
+    $$("[data-check]").forEach(row => {
+      const id = row.dataset.check;
+      const box = row.querySelector('input[type="checkbox"]');
+      box.checked = Object.prototype.hasOwnProperty.call(map, id) ? !!map[id] : !!DEFAULT_DONE[id];
+      row.classList.toggle("done", box.checked);
+      box.onchange = () => {
+        map[id] = box.checked;
+        saveChecks(map);
+        row.classList.toggle("done", box.checked);
+      };
+    });
+  }
+  applyChecks();
+  $("#btn-reset-checks").onclick = () => {
+    localStorage.removeItem(CHECK_KEY);
+    applyChecks();
+    toast("勾选已清空");
+  };
+
+  // FX
+  const RATE_KEY = "seoul-guide-rates-v2";
+  function loadRates() {
+    try {
+      return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(RATE_KEY) || "{}"));
+    } catch { return { ...DEFAULTS }; }
+  }
+  function fillRateInputs() {
+    const r = loadRates();
+    $("#rate-cny-krw").value = r.cnyKrw;
+    $("#rate-hkd-krw").value = r.hkdKrw;
+    $("#rate-cny-hkd").value = r.cnyHkd;
+  }
+  function convert() {
+    const r = loadRates();
+    const amt = Number($("#fx-amount").value) || 0;
+    const dir = $("#fx-dir").value;
+    let out = 0, label = "";
+    switch (dir) {
+      case "cny-krw": out = amt * r.cnyKrw; label = `₩ ${fmt(out)}`; break;
+      case "krw-cny": out = amt / r.cnyKrw; label = `¥ ${fmt(out)}`; break;
+      case "hkd-krw": out = amt * r.hkdKrw; label = `₩ ${fmt(out)}`; break;
+      case "krw-hkd": out = amt / r.hkdKrw; label = `HK$ ${fmt(out)}`; break;
+      case "cny-hkd": out = amt * r.cnyHkd; label = `HK$ ${fmt(out)}`; break;
+      case "hkd-cny": out = amt / r.cnyHkd; label = `¥ ${fmt(out)}`; break;
+    }
+    $("#fx-out").textContent = label;
+    $("#fx-cheat").innerHTML =
+      `¥100 ≈ ₩${fmt(100 * r.cnyKrw)}　·　₩10,000 ≈ ¥${fmt(10000 / r.cnyKrw)}<br>` +
+      `机场巴士 ₩17,000 ≈ ¥${fmt(17000 / r.cnyKrw)} / 人<br>` +
+      `HK$100 ≈ ₩${fmt(100 * r.hkdKrw)}`;
+  }
+  function fmt(n) {
+    return Math.round(n * 100) / 100;
+  }
+  fillRateInputs();
+  convert();
+  $("#fx-amount").addEventListener("input", convert);
+  $("#fx-dir").addEventListener("change", convert);
+  $("#fx-swap").onclick = () => {
+    const sel = $("#fx-dir");
+    const map = {
+      "cny-krw": "krw-cny", "krw-cny": "cny-krw",
+      "hkd-krw": "krw-hkd", "krw-hkd": "hkd-krw",
+      "cny-hkd": "hkd-cny", "hkd-cny": "cny-hkd"
+    };
+    sel.value = map[sel.value];
+    convert();
+  };
+  $$(".quick button").forEach(b => {
+    b.onclick = () => {
+      const v = Number(b.dataset.amt);
+      $("#fx-amount").value = v;
+      const t = b.textContent;
+      if (t.includes("₩") || t.includes("巴士")) $("#fx-dir").value = "krw-cny";
+      else if (t.includes("¥")) $("#fx-dir").value = "cny-krw";
+      convert();
+    };
+  });
+  $("#fx-save").onclick = () => {
+    const next = {
+      cnyKrw: Number($("#rate-cny-krw").value) || DEFAULTS.cnyKrw,
+      hkdKrw: Number($("#rate-hkd-krw").value) || DEFAULTS.hkdKrw,
+      cnyHkd: Number($("#rate-cny-hkd").value) || DEFAULTS.cnyHkd
+    };
+    localStorage.setItem(RATE_KEY, JSON.stringify(next));
+    convert();
+    toast("汇率已保存");
+  };
+  $("#fx-reset").onclick = () => {
+    localStorage.removeItem(RATE_KEY);
+    fillRateInputs();
+    convert();
+    toast("已恢复默认汇率");
+  };
+
+  /* 美食约定：按钮跟在对应景点的时间行右侧（.spot-top）。
+     发店名后补录：搜概况写 blurb（未展开时显示）+ note（展开详情）+ 图片。
+     图片归档 food/<area>/01.jpg
+     字段 name · blurb · price · kind · where · note · addr · map · images[]
+     area 例：d2-hongdae / d1-bukchon / d2-banpo / d3-ddp / cvs */
+  const FOOD_SPOTS = [
+    {
+      area: "d3-ddp",
+      name: "유가네닭갈비 동대문점",
+      blurb: "连锁春川鸡排骨，铁板现炒；东大门 B1，午餐套餐划算。",
+      kind: "春川鸡排骨",
+      where: "东大门 · B1",
+      price: "约 ¥70",
+      rating: 4.9,
+      reviews: 1747,
+      note: "两人套（2인세트）₩28,500 ≈ ¥70/人，含杂锦配料+饮料。招牌腌制鸡排 ₩10,000/人；炒饭 ₩7,500–8,000 可饭后铁板炒。",
+      addr: "9 B1 Eulji-ro 43-gil, Jung District, Seoul",
+      map: "https://www.google.com/maps/search/?api=1&query=9+B1+Eulji-ro+43-gil+Jung+District+Seoul",
+      images: ["food/d3-ddp/01.jpg", "food/d3-ddp/02.jpg"]
+    },
+    {
+      area: "d3-ddp",
+      name: "현주네 금돼지",
+      blurb: "东大门烤肉老店，午餐火锅/汤饭更划算；晚上可吃五花肉烤。",
+      kind: "烤肉 · 午餐汤饭",
+      where: "东大门 · 1F",
+      price: "约 ¥60",
+      rating: 4.9,
+      reviews: 159,
+      note: "午餐菜单 11:00–16:00：脊骨汤/烤牛肉火锅 ₩12,000、辛奇汤 ₩10,000、生牛肉拌饭 ₩15,000 ≈ ¥50–75/人。正餐五花/梅花肉 ₩19,000/180g。",
+      addr: "현주네 금돼지 1F, Jung District, Seoul",
+      map: "https://www.google.com/maps/search/?api=1&query=%ED%98%84%EC%A3%BC%EB%84%A4+%EA%B8%88%EB%8F%BC%EC%A7%80+Jung+District+Seoul",
+      images: ["food/d3-ddp/03.jpg", "food/d3-ddp/04.jpg", "food/d3-ddp/05.jpg"]
+    },
+    {
+      area: "d3-ddp",
+      name: "김가네 동대문디자인플라자점",
+      blurb: "DDP 地下 2 层连锁紫菜包饭，快吃快走，菜单全、价格亲民。",
+      kind: "紫菜包饭 · 小吃",
+      where: "DDP Market · B2 D6",
+      price: "约 ¥40",
+      rating: 4.7,
+      reviews: 62,
+      note: "紫菜包饭 ₩4,500–6,500；石锅拌饭/炒饭/拉面约 ₩7,000–10,500 ≈ ¥35–50/人。在 DDP 商场内，看完建筑顺路吃最方便。",
+      addr: "지하2층 281 을지로, 중구, DDP마켓 D6호",
+      map: "https://www.google.com/maps/search/?api=1&query=%EA%B9%80%EA%B0%80%EB%84%A4+%EB%8F%99%EB%8C%80%EB%AC%B8%EB%94%94%EC%9E%90%EC%9D%B8%ED%94%8C%EB%9D%BC%EC%9E%90%EC%A0%90+DDP",
+      images: ["food/d3-ddp/06.jpg", "food/d3-ddp/07.jpg", "food/d3-ddp/08.jpg"]
+    },
+    {
+      area: "d2-banpo",
+      name: "7-Eleven 서래나루점",
+      blurb: "盘浦汉江公园左侧 · 西来岛旁，店内可煮即食拉面，经典汉江拉面体验。",
+      kind: "便利店 · 汉江拉面",
+      where: "盘浦 · 西来岛",
+      price: "约 ¥20",
+      note: "买杯面后用店内电磁炉煮。建议日落前到，找户外座位边看江边吃。",
+      addr: "Olympic-daero, Seocho District, Seoul",
+      map: "https://www.google.com/maps/search/?api=1&query=7-Eleven+Seorae+Naru+Olympic-daero+Seocho+District+Seoul",
+      images: []
+    },
+    {
+      area: "d2-hongdae",
+      name: "BHC Chicken Hongdae",
+      blurb: "连锁炸鸡店，芝士粉、蜜酱油等口味最出名。",
+      kind: "炸鸡",
+      where: "弘大 · 2层",
+      price: "约 ¥55",
+      rating: 3.6,
+      reviews: 321,
+      note: "两人分一只整鸡（₩2.0–2.2万），人均约 ₩1.1万 ≈ ¥55。加饮料大约 ₩1.3–1.5万 / 人。不能混两种口味。",
+      addr: "Hongik-ro 6-gil 10, 2层",
+      map: "https://www.google.com/maps/search/?api=1&query=BHC+Chicken+Hongdae+Hongik-ro+6-gil+10",
+      images: ["food/d2-hongdae/01.jpg", "food/d2-hongdae/02.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "Super Coffee",
+      blurb: "网红咖啡店，奶油布丁和真果奶是招牌。",
+      kind: "咖啡 · 下午茶",
+      where: "西桥洞 · 2层",
+      price: "约 ¥45",
+      rating: 4.3,
+      reviews: 43,
+      note: "一杯饮品 ₩3,500–6,000，再加布丁或水果三明治大约 ₩8,000–1.1万 / 人 ≈ ¥40–55。",
+      addr: "486 2F, Seogyo-dong, Mapo-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=Super+Coffee+486+Seogyo-dong+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/03.jpg", "food/d2-hongdae/04.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "李太祖马铃薯排骨汤",
+      blurb: "弘大热门土豆排骨汤，大锅辣汤配土豆骨头。",
+      kind: "排骨汤",
+      where: "东桥路 · 弘大",
+      price: "约 ¥80",
+      rating: 3.9,
+      reviews: 1179,
+      note: "两人份土豆排骨汤 ₩3.2万，人均 ₩1.6万 ≈ ¥80。营业约 10:30–22:30。",
+      addr: "196 Donggyo-ro, Mapo-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=196+Donggyo-ro+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/05.jpg", "food/d2-hongdae/06.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "给豚的男人",
+      blurb: "济州猪肉烤肉店，炭火厚切，酱默认送。",
+      kind: "济州猪肉",
+      where: "本店 · 弘大",
+      price: "约 ¥95",
+      rating: 4.7,
+      reviews: 524,
+      note: "一人一份五花或颈肉 ₩1.9万 ≈ ¥95。套餐 540g ₩5.7万，两人分大约 ¥140 / 人。",
+      addr: "34-9 Jandari-ro 6-gil, Mapo-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=34-9+Jandari-ro+6-gil+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/07.jpg", "food/d2-hongdae/08.jpg", "food/d2-hongdae/09.jpg", "food/d2-hongdae/10.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "荒谬的生肉",
+      blurb: "五花颈肉无限续，含大酱汤，适合吃到饱。",
+      kind: "烤肉自助",
+      where: "弘大店",
+      price: "约 ¥87",
+      rating: 4.2,
+      reviews: 1036,
+      note: "成人 ₩17,900 / 人 ≈ ¥87。米饭 ₩1,000，每人点一份可无限续。",
+      addr: "118 Eoulmadang-ro, Mapo-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=118+Eoulmadang-ro+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/11.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "猪脚小姐",
+      blurb: "酱猪蹄专门店，原味/蒜味/半半都常见。",
+      kind: "酱猪蹄",
+      where: "弘大",
+      price: "约 ¥105",
+      rating: 4.2,
+      reviews: 1942,
+      note: "原味猪蹄中份 ₩4.3万，两人分人均约 ₩2.15万 ≈ ¥105。大份 ₩4.8万。",
+      addr: "123-1 Eoulmadang-ro, Mapo-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=123-1+Eoulmadang-ro+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/12.jpg"]
+    },
+    {
+      area: "d2-hongdae",
+      name: "橋村炸雞",
+      blurb: "韩国连锁炸鸡名店，蒜酱油与青阳红辣是招牌；半半可一次吃两种。",
+      kind: "炸鸡",
+      where: "弘大 · 杨花路",
+      price: "约 ¥58",
+      rating: 4.0,
+      reviews: 2078,
+      note: "整鸡/半半约 ₩21,000–24,000，两人分人均 ≈ ¥55–60。红系列偏辣；原味后炸+甜酸酱、蒜酱油半半最常点。",
+      addr: "6 Yanghwa-ro 16-gil, Mapo-gu, Seoul",
+      map: "https://www.google.com/maps/search/?api=1&query=Kyochon+Chicken+6+Yanghwa-ro+16-gil+Mapo-gu+Seoul",
+      images: ["food/d2-hongdae/13.jpg", "food/d2-hongdae/14.jpg", "food/d2-hongdae/15.jpg"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "斋洞嫩豆腐",
+      blurb: "北村附近老牌嫩豆腐店，国产黄豆手作顺豆腐。",
+      kind: "嫩豆腐",
+      where: "斋洞 · 北村",
+      price: "约 ¥60",
+      rating: 4.2,
+      reviews: 475,
+      note: "海鲜嫩豆腐 / 草堂嫩豆腐 / 石锅拌饭约 ₩12,000 / 人 ≈ ¥60。豆腐锅中份 ₩3.5万（两人分）。",
+      addr: "Jaedong Soft Tofu, Bukchon",
+      map: "https://www.google.com/maps/search/?api=1&query=%EC%9E%AC%EB%8F%99%EC%88%9C%EB%91%90%EB%B6%80+Bukchon",
+      images: ["food/d1-bukchon/01.jpg", "food/d1-bukchon/02.jpg", "food/d1-bukchon/03.png"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "Mukshidonna",
+      blurb: "三清洞即席辣炒年糕本店，自选口味和面，吃完炒饭。",
+      kind: "即席辣炒年糕",
+      where: "三清洞 · 2层",
+      price: "约 ¥40",
+      rating: 3.9,
+      reviews: 1208,
+      note: "2人套 ₩16,000（人均 ₩8,000 ≈ ¥40），含年糕·鱼饼·面·炸物。口味选蔬菜/部队/烤肉/海鲜，面选拉面/冷面/粉丝/乌冬。加芝士或炒饭各 +₩3,000。",
+      addr: "90-1 Samcheong-ro, Jongno-gu · 2F",
+      map: "https://www.google.com/maps/search/?api=1&query=Mukshidonna+90-1+Samcheong-ro+Jongno-gu+Seoul",
+      images: ["food/d1-bukchon/04.jpg", "food/d1-bukchon/05.jpg"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "Snack Seoul",
+      blurb: "三清洞创意分食店，招牌紫苏油荞麦面和白切肉。",
+      kind: "创意韩餐 · 分食",
+      where: "八板街 · 2–3层",
+      price: "约 ¥60",
+      rating: 4.8,
+      reviews: 385,
+      note: "紫苏油冷/拌荞麦面 ₩12,000 / 人 ≈ ¥60。白切肉配紫苏酱 ₩22,000（两人分）。可配自酿米酒或炸物。",
+      addr: "46 Palpan-gil, Jongno-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=Snack+Seoul+46+Palpan-gil+Jongno-gu+Seoul",
+      images: ["food/d1-bukchon/06.png", "food/d1-bukchon/07.png", "food/d1-bukchon/08.jpg"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "新罗制面",
+      blurb: "安国刀切面店，招牌烟熏辣炒章鱼拌面。",
+      kind: "刀切面",
+      where: "桂洞路 · 安国",
+      price: "约 ¥70",
+      rating: 4.6,
+      reviews: 395,
+      note: "辣炒章鱼刀切面（칼낙지）₩14,000 / 人 ≈ ¥70，需 2 人起订；加虾版 ₩16,000。文蛤刀切面 ₩11,000。可配薄片土豆饼。",
+      addr: "19-6 Gyedong-gil, Jongno-gu · 1F",
+      map: "https://www.google.com/maps/search/?api=1&query=%EC%8B%A0%EB%9D%BC%EC%A0%9C%EB%A9%B4+%EC%95%88%EA%B5%AD+19-6+Gyedong-gil",
+      images: ["food/d1-bukchon/09.jpg", "food/d1-bukchon/10.jpg"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "Plop",
+      blurb: "北村韩屋风披萨店，可半半/四分拼口味。",
+      kind: "披萨",
+      where: "北村路2街 · 斋洞",
+      price: "约 ¥50",
+      rating: 4.9,
+      reviews: 1940,
+      note: "小份披萨（1–2人）₩15,000–17,000，两人拼半半约 ₩19,000（人均 ≈ ¥50）。薯条/烤意面可另点。常排队，可 Catchtable 预约。",
+      addr: "5 Bukchon-ro 2-gil, Jae-dong, Jongno-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=Plop+5+Bukchon-ro+2-gil+Jongno-gu+Seoul",
+      images: ["food/d1-bukchon/11.jpg", "food/d1-bukchon/12.jpg", "food/d1-bukchon/13.jpg"]
+    },
+    {
+      area: "d1-bukchon",
+      name: "三清洞面疙瘩",
+      blurb: "三清洞老牌手作面疙瘩，1982 年起，常排队。",
+      kind: "面疙瘩 · 水饺汤",
+      where: "三清洞",
+      price: "约 ¥50–100",
+      rating: 4.7,
+      note: "人均 ₩10,000–20,000 ≈ ¥50–100。招牌手作面疙瘩，可配葱饼、辣炒鱿鱼和米酒。无菜单。",
+      addr: "102-2 Samcheong-dong, Jongno-gu",
+      map: "https://www.google.com/maps/search/?api=1&query=%EC%82%BC%EC%B2%AD%EB%8F%99%EC%88%98%EC%A0%9C%EB%B9%84+102-2+Samcheong-dong",
+      images: ["food/d1-bukchon/14.jpg", "food/d1-bukchon/15.jpg"]
+    },
+    {
+      area: "cvs",
+      name: "延世牛奶生奶油面包",
+      blurb: "CU 独家延世牛奶奶油面包，对半切开才是正确吃法。",
+      kind: "TOP 1",
+      where: "CU 独家",
+      price: "约 ¥14",
+      note: "基础款 ₩2,700–2,800。累计约 1 亿个。",
+      images: ["food/cvs/01.png"]
+    },
+    {
+      area: "cvs",
+      name: "迪拜风味 Q 弹甜点",
+      blurb: "开心果奶油夹脆丝，便利店版迪拜巧克力。",
+      kind: "TOP 2",
+      where: "CU · GS25",
+      price: "约 ¥17–21",
+      note: "₩3,500–4,400。",
+      images: ["food/cvs/02.png"]
+    },
+    {
+      area: "cvs",
+      name: "冰焦糖布蕾",
+      blurb: "冷藏焦糖布丁，脆壳用勺子敲碎再吃。",
+      kind: "TOP 3",
+      where: "GS25",
+      price: "约 ¥22",
+      note: "₩4,500 / 80g。",
+      images: ["food/cvs/03.png"]
+    },
+    {
+      area: "cvs",
+      name: "黑白厨师联名即食餐",
+      blurb: "Netflix《黑白厨师》主厨联名，拆袋加热就能吃。",
+      kind: "TOP 4",
+      where: "GS25",
+      price: "约 ¥19–20",
+      note: "₩3,800–4,000。",
+      images: ["food/cvs/04.png"]
+    },
+    {
+      area: "cvs",
+      name: "生巧克力派",
+      blurb: "7-Eleven 独卖日本乐天冷藏生巧派，入口即化。",
+      kind: "TOP 5",
+      where: "7-ELEVEN 独家",
+      price: "约 ¥20",
+      note: "约 ₩4,000。",
+      images: ["food/cvs/05.png"]
+    }
+  ];
+  const FOOD_TITLES = {
+    "d2-hongdae": "弘大美食",
+    "d1-bukchon": "北村美食",
+    "d2-banpo": "盘浦 · 汉江拉面",
+    "d3-ddp": "东大门美食",
+    cvs: "便利店美食"
+  };
+
+  function renderFood(area) {
+    const list = $("#food-list");
+    const items = FOOD_SPOTS.filter(s => s.area === area);
+    $("#food-title").textContent = FOOD_TITLES[area] || "美食";
+    if (!items.length) {
+      list.innerHTML = `<p class="food-empty">还没有收录。发店名、人均和图片过来，我会按同一格式补上。</p>`;
+      return;
+    }
+    list.innerHTML = items.map(s => {
+      const photos = (s.images || []).map(src => `<img src="${src}" alt="${s.name}">`).join("");
+      const rev = s.reviews >= 1000
+        ? `${(s.reviews / 1000).toFixed(1).replace(/\.0$/, "")}k`
+        : (s.reviews != null ? String(s.reviews) : "");
+      const rating = s.rating != null
+        ? `<span class="shop-rating" title="Google Maps">${s.rating}${rev ? ` · ${rev}` : ""}</span>`
+        : "";
+      return `<article class="shop">
+        <div class="shop-top">
+          <div>
+            <div class="shop-name">${s.name}${rating}</div>
+            <div class="shop-meta">${[s.kind, s.where].filter(Boolean).join(" · ")}</div>
+            ${s.blurb ? `<p class="shop-blurb">${s.blurb}</p>` : ""}
+          </div>
+          <div class="shop-side">
+            <div class="shop-price">${s.price || ""}</div>
+            <button type="button" class="shop-toggle" aria-label="展开菜单">
+              <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="shop-body">
+          ${s.note ? `<p class="shop-note">${s.note}</p>` : ""}
+          ${s.map ? `<a class="shop-map" href="${s.map}" target="_blank" rel="noopener">${s.addr || "打开地图"}</a>` : ""}
+          <div class="shop-photos">${photos}</div>
+        </div>
+      </article>`;
+    }).join("");
+    $$(".shop-toggle", list).forEach(btn => {
+      btn.onclick = () => {
+        const shop = btn.closest(".shop");
+        const open = shop.classList.toggle("open");
+        btn.setAttribute("aria-label", open ? "收起菜单" : "展开菜单");
+      };
+    });
+  }
+
+  function openFood(area) {
+    renderFood(area);
+    $("#food-sheet").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeFood() {
+    $("#food-sheet").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  $$("[data-food-area]").forEach(btn => {
+    btn.onclick = () => openFood(btn.dataset.foodArea);
+  });
+  $$("[data-food-close]").forEach(el => { el.onclick = closeFood; });
+
+  function openCustoms() {
+    $("#customs-sheet").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeCustoms() {
+    $("#customs-sheet").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+  $$("[data-customs-open]").forEach(btn => { btn.onclick = openCustoms; });
+  $$("[data-customs-close]").forEach(el => { el.onclick = closeCustoms; });
+})();
+</script>
+</body>
+</html>

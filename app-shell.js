@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var appRoot = new URL('.', document.currentScript ? document.currentScript.src : document.baseURI).href;
+
   var trips = [
     {
       id: 'seoul',
@@ -8,7 +10,7 @@
       meta: '2026/10/2–6 · 完整行程',
       status: '已归档',
       mark: 'S',
-      href: '03-首尔行程单.html',
+      href: new URL('archive/seoul-2026/03-首尔行程单.html', appRoot).href,
       color: 'linear-gradient(145deg, #3478f6, #84b5ff)'
     },
     {
@@ -17,7 +19,7 @@
       meta: '2027 元旦 · 四天规划',
       status: '规划中',
       mark: '赣',
-      href: 'jiangxi.html',
+      href: new URL('jiangxi.html', appRoot).href,
       color: 'linear-gradient(145deg, #285c50, #82a99e)'
     }
   ];
