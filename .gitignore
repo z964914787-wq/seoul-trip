@@ -1,8 +1,11 @@
-﻿# 大文件 / 不需要上线
+node_modules/
+dist/
+*.local
+.vite/
+.DS_Store
+Thumbs.db
+
+# 大文件 / 不需要上线
 *.mp4
 视频解析/
 景点封面/
-
-# 系统
-.DS_Store
-Thumbs.db

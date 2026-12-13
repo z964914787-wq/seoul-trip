@@ -1,0 +1,27 @@
+:root {
+  --porcelain: #f3f0e8;
+  --porcelain-raised: #fbf9f4;
+  --porcelain-deep: #ebe5d9;
+  --cobalt: #315d82;
+  --cobalt-deep: #244762;
+  --cobalt-soft: #7894aa;
+  --celadon: #7e9d96;
+  --celadon-soft: #dbe5df;
+  --tea: #85694e;
+  --tea-soft: #e8ddd1;
+  --ink: #202622;
+  --ink-muted: #68706c;
+  --ink-faint: #969c98;
+  --hairline: rgba(49, 93, 130, 0.15);
+  --hairline-neutral: rgba(32, 38, 34, 0.09);
+  --surface-glass: rgba(251, 249, 244, 0.82);
+  --shadow-soft: 0 18px 60px rgba(44, 51, 47, 0.09);
+  --shadow-card: 0 12px 36px rgba(53, 66, 59, 0.075);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --dock-height: calc(70px + var(--safe-bottom));
+  --page-gutter: clamp(18px, 5.2vw, 28px);
+}
