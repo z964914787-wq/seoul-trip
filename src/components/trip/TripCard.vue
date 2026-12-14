@@ -46,7 +46,7 @@ defineEmits<{
 
     <span class="trip-card__foot">
       <span v-if="trip.status === 'planning'" class="trip-card__foot-copy">
-        深圳出发 · 四选约二
+        深圳夜车出发 · 上饶进南昌出
       </span>
       <span v-else class="trip-card__foot-copy">旅程已完整归档</span>
       <span class="trip-card__foot-action">

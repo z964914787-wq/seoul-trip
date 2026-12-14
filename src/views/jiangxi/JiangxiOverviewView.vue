@@ -1,34 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import PorcelainPanel from '../../components/jiangxi/PorcelainPanel.vue'
-import { useShortlist } from '../../composables/useShortlist'
-import { selectionGoal } from '../../data/jiangxi'
-
-const { jointlyChosen, involvedCount } = useShortlist()
-
-const jointNames = computed(() => jointlyChosen.value.map((candidate) => candidate.name).join('、'))
-const progressWidth = computed(() =>
-  `${Math.min(100, (jointlyChosen.value.length / selectionGoal) * 100)}%`,
-)
-const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.value.length))
+import { jiangxiItineraryDays } from '../../data/jiangxi'
 </script>
 
 <template>
   <section class="overview-view space-view" aria-labelledby="jiangxi-title">
     <section class="plan-hero porcelain-crackle">
       <div class="hero-topline">
-        <span>江西 · 赣北</span>
-        <span class="hero-status"><i />规划中</span>
+        <span>江西 · 跨年四日</span>
+        <span class="hero-status"><i />路线已定</span>
       </div>
 
       <div class="hero-main">
         <div class="hero-copy">
           <h1 id="jiangxi-title" class="jiangxi-serif">
-            先选两处，<br />
-            <em>慢慢走。</em>
+            上饶进，<br />
+            <em>南昌出。</em>
           </h1>
-          <p>不急着做满四天。先把你和我都想去的地方，选成这次旅行的骨架。</p>
+          <p>从深圳坐夜车出发，葛仙村、上饶市区和南昌各留出清楚的呼吸感。</p>
         </div>
 
         <div class="hero-dish" aria-hidden="true">
@@ -44,57 +34,46 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
           <strong>深圳</strong>
         </div>
         <div>
-          <span>时间</span>
-          <strong>元旦 4 天</strong>
+          <span>去程</span>
+          <strong>12.31 20:00</strong>
+        </div>
+        <div>
+          <span>返程</span>
+          <strong>01.04 下午</strong>
         </div>
         <div>
           <span>同行</span>
           <strong>2 人</strong>
         </div>
-        <div>
-          <span>目标</span>
-          <strong>选 2 处</strong>
-        </div>
       </div>
     </section>
 
-    <PorcelainPanel class="province-note" tone="tinted">
-      <div class="province-note__top">
-        <span class="tiny-seal">赣</span>
+    <PorcelainPanel class="route-note" tone="tinted">
+      <div class="route-note__head">
+        <span class="tiny-seal">定</span>
         <div>
-          <strong>先定组合，再排路线</strong>
-          <p>庐山、景德镇、上饶和南昌都先保留。冬季山景会在庐山与上饶三清山之间重点比较。</p>
+          <strong>不再做地点选择</strong>
+          <p>方案 B 已定：1 月 2 日夜宿上饶，1 月 3 日早上坐高铁去南昌；其他事项收进行前 TODO。</p>
         </div>
       </div>
     </PorcelainPanel>
 
-    <PorcelainPanel class="progress-panel" tone="tinted">
-      <div class="progress-head">
+    <PorcelainPanel class="route-panel">
+      <div class="route-panel__head">
         <div>
-          <p class="eyebrow">Our shortlist</p>
-          <h2 class="jiangxi-serif">我们的共同选择</h2>
+          <p class="eyebrow">Our route</p>
+          <h2 class="jiangxi-serif">四天怎么走</h2>
         </div>
-        <div class="selection-count" aria-label="共同选择进度">
-          <strong>{{ jointlyChosen.length }}</strong>
-          <span>/ {{ selectionGoal }}</span>
+        <RouterLink to="/jiangxi/route">路线详情 <span aria-hidden="true">→</span></RouterLink>
+      </div>
+
+      <div class="route-flow">
+        <div v-for="day in jiangxiItineraryDays" :key="day.date" class="route-flow__item" :class="`route-flow__item--${day.tone}`">
+          <span>{{ day.date }}</span>
+          <i aria-hidden="true" />
+          <strong>{{ day.title }}</strong>
         </div>
       </div>
-
-      <div class="progress-summary">
-        <strong>{{ jointNames || '还没有共同选中' }}</strong>
-        <span>{{ involvedCount }} 个地点已有人表态</span>
-      </div>
-
-      <div class="progress-track" aria-hidden="true">
-        <span :style="{ width: progressWidth }" />
-      </div>
-
-      <RouterLink class="primary-link" to="/jiangxi/places">
-        <span>{{ remainingCount ? '继续选地点' : '调整共同选择' }}</span>
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M4.5 10h11M11.5 6l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </RouterLink>
     </PorcelainPanel>
 
     <section class="quick-section" aria-labelledby="quick-title">
@@ -110,7 +89,7 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
           <span class="quick-index">03</span>
           <span class="quick-copy">
             <strong>四日行程</strong>
-            <small>{{ jointlyChosen.length ? '先看四天空白骨架' : '地点选定后再开始编排' }}</small>
+            <small>查看 12.31 夜车到 01.04 返程的完整时间线</small>
           </span>
           <span class="quick-arrow" aria-hidden="true">↗</span>
         </RouterLink>
@@ -119,7 +98,16 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
           <span class="quick-index">04</span>
           <span class="quick-copy">
             <strong>行前准备</strong>
-            <small>交通、住宿与预约先留好位置</small>
+            <small>D22、三段住宿、南昌同站和返深高铁</small>
+          </span>
+          <span class="quick-arrow" aria-hidden="true">↗</span>
+        </RouterLink>
+
+        <RouterLink class="quick-link" to="/jiangxi/expenses">
+          <span class="quick-index">05</span>
+          <span class="quick-copy">
+            <strong>旅费簿</strong>
+            <small>记一笔并实时查看交通、住宿、餐饮等分类占比</small>
           </span>
           <span class="quick-arrow" aria-hidden="true">↗</span>
         </RouterLink>
@@ -140,9 +128,11 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
   border: 1px solid rgba(49, 93, 130, 0.13);
   border-radius: 30px;
   background:
-    radial-gradient(circle at 92% 16%, rgba(49, 93, 130, 0.11), transparent 12rem),
-    linear-gradient(150deg, rgba(255, 255, 255, 0.75), rgba(235, 232, 222, 0.72));
-  box-shadow: var(--shadow-card);
+    radial-gradient(circle at 83% 16%, rgba(49, 93, 130, 0.09), transparent 10rem),
+    linear-gradient(145deg, rgba(251, 249, 244, 0.92), rgba(236, 235, 226, 0.9));
+  box-shadow:
+    inset 0 0 0 7px rgba(255, 255, 255, 0.3),
+    0 16px 34px rgba(49, 93, 130, 0.08);
 }
 
 .hero-topline {
@@ -151,25 +141,25 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--cobalt);
-  font-size: 0.62rem;
-  font-weight: 750;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  gap: 12px;
+  color: var(--ink-faint);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .hero-status {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--ink-muted);
+  color: var(--cobalt);
 }
 
 .hero-status i {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--cobalt);
+  background: currentColor;
   box-shadow: 0 0 0 4px rgba(49, 93, 130, 0.08);
 }
 
@@ -177,46 +167,45 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
   position: relative;
   z-index: 1;
   display: grid;
-  min-height: 182px;
   align-items: center;
-  gap: 8px;
-  grid-template-columns: minmax(0, 1fr) 98px;
+  gap: 12px;
+  padding: 28px 0 25px;
+  grid-template-columns: minmax(0, 1fr) 105px;
+}
+
+.hero-copy {
+  min-width: 0;
 }
 
 .hero-copy h1 {
-  margin: 14px 0 12px;
-  font-size: clamp(2.3rem, 10.5vw, 3rem);
+  margin: 0;
+  font-size: clamp(2.55rem, 12vw, 3.5rem);
   font-weight: 600;
-  letter-spacing: -0.065em;
-  line-height: 1.07;
+  letter-spacing: -0.075em;
+  line-height: 1.02;
 }
 
 .hero-copy h1 em {
-  color: var(--cobalt-deep);
+  color: var(--cobalt);
   font-style: normal;
 }
 
 .hero-copy p {
-  max-width: 255px;
-  margin: 0;
+  max-width: 245px;
+  margin: 14px 0 0;
   color: var(--ink-muted);
-  font-size: 0.69rem;
+  font-size: 0.67rem;
   line-height: 1.7;
 }
 
 .hero-dish {
   position: relative;
   display: grid;
-  width: 94px;
-  height: 94px;
+  width: 105px;
+  height: 105px;
   place-items: center;
-  justify-self: end;
-  border: 1px solid rgba(49, 93, 130, 0.22);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.95), transparent 30%),
-    radial-gradient(circle, rgba(49, 93, 130, 0.035), transparent 66%),
-    #f1eee5;
+  background: rgba(241, 238, 229, 0.9);
   box-shadow:
     inset 0 0 0 7px rgba(255, 255, 255, 0.38),
     0 14px 30px rgba(49, 93, 130, 0.08);
@@ -280,17 +269,17 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
 
 .overview-grid strong {
   overflow: hidden;
-  font-size: 0.65rem;
+  font-size: 0.63rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.province-note {
+.route-note {
   margin-top: -5px;
 }
 
-.province-note__top {
+.route-note__head {
   display: flex;
   align-items: flex-start;
   gap: 11px;
@@ -309,108 +298,108 @@ const remainingCount = computed(() => Math.max(0, selectionGoal - jointlyChosen.
   font-size: 0.8rem;
 }
 
-.province-note strong {
+.route-note strong {
   display: block;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-.province-note p {
+.route-note p {
   margin: 3px 0 0;
   color: var(--ink-muted);
   font-size: 0.63rem;
   line-height: 1.65;
 }
 
-.progress-panel {
+.route-panel {
+  overflow: hidden;
   padding: 16px;
 }
 
-.progress-head,
-.progress-summary {
+.route-panel__head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
-.progress-head h2 {
+.route-panel__head h2 {
   margin: 4px 0 0;
   font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.04em;
 }
 
-.selection-count {
-  display: flex;
+.route-panel__head > a {
+  display: inline-flex;
   flex: 0 0 auto;
-  align-items: baseline;
-  gap: 2px;
-  color: var(--ink-faint);
-}
-
-.selection-count strong {
-  color: var(--cobalt-deep);
-  font-family: var(--font-serif);
-  font-size: 1.6rem;
-  font-weight: 600;
-}
-
-.selection-count span {
-  font-size: 0.62rem;
-  font-weight: 650;
-}
-
-.progress-summary {
-  align-items: flex-start;
-  margin-top: 13px;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.progress-summary strong {
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.progress-summary span {
-  color: var(--ink-faint);
-  font-size: 0.57rem;
-}
-
-.progress-track {
-  height: 3px;
-  margin: 12px 0 14px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(49, 93, 130, 0.09);
-}
-
-.progress-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--cobalt), var(--celadon));
-  transition: width 240ms ease;
-}
-
-.primary-link {
-  display: flex;
-  min-height: 46px;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px;
-  border-radius: 15px;
-  color: #fbf9f4;
-  background: var(--cobalt-deep);
-  font-size: 0.68rem;
+  gap: 4px;
+  color: var(--cobalt);
+  font-size: 0.57rem;
   font-weight: 700;
 }
 
-.primary-link svg {
-  width: 18px;
-  height: 18px;
+.route-flow {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin-top: 14px;
+}
+
+.route-flow::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 41px;
+  width: 1px;
+  background: rgba(49, 93, 130, 0.12);
+  content: "";
+}
+
+.route-flow__item {
+  position: relative;
+  display: grid;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  grid-template-columns: 32px 13px minmax(0, 1fr);
+}
+
+.route-flow__item > span {
+  color: var(--ink-faint);
+  font-family: var(--font-serif);
+  font-size: 0.57rem;
+  font-style: italic;
+  text-align: right;
+}
+
+.route-flow__item > i {
+  position: relative;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(49, 93, 130, 0.3);
+  border-radius: 50%;
+  background: var(--theme-raised);
+  justify-self: center;
+}
+
+.route-flow__item > strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.64rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-flow__item--transfer > i {
+  border-style: dashed;
+}
+
+.route-flow__item--return > i {
+  background: var(--celadon);
 }
 
 .quick-section {

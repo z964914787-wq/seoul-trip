@@ -1,96 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import PorcelainPanel from '../../components/jiangxi/PorcelainPanel.vue'
-import { useShortlist } from '../../composables/useShortlist'
-import { selectionGoal } from '../../data/jiangxi'
-
-const { jointlyChosen } = useShortlist()
-
-const selectionReady = computed(() => jointlyChosen.value.length >= selectionGoal)
-const jointNames = computed(() => jointlyChosen.value.map((candidate) => candidate.name).join('、'))
-const firstPlace = computed(() => jointlyChosen.value[0]?.name ?? '第一处待定')
-const secondPlace = computed(() => jointlyChosen.value[1]?.name ?? '第二处待定')
-
-const days = computed(() => [
-  {
-    index: '01',
-    kicker: '抵达',
-    title: `深圳 → ${firstPlace.value}`,
-    note: '交通方式与到达时间待地点确认',
-    tone: 'arrival',
-  },
-  {
-    index: '02',
-    kicker: '慢游',
-    title: firstPlace.value,
-    note: '只留一个主区域，不被景点数量绑住',
-    tone: 'focus',
-  },
-  {
-    index: '03',
-    kicker: '转场',
-    title: `${firstPlace.value} → ${secondPlace.value}`,
-    note: '把移动安排在白天，晚上留给住处附近',
-    tone: 'transfer',
-  },
-  {
-    index: '04',
-    kicker: '返程',
-    title: `${secondPlace.value} → 深圳`,
-    note: '返程班次、行李和退房时间之后再补',
-    tone: 'return',
-  },
-])
+import { jiangxiItineraryDays } from '../../data/jiangxi'
 </script>
 
 <template>
   <section class="itinerary-view space-view" aria-labelledby="itinerary-title">
     <header class="itinerary-heading">
       <div>
-        <p class="eyebrow">Four days</p>
-        <h1 id="itinerary-title" class="jiangxi-serif">四天，不塞满</h1>
+        <p class="eyebrow">Dec 31 — Jan 04</p>
+        <h1 id="itinerary-title" class="jiangxi-serif">四天，路线已定</h1>
       </div>
-      <span class="draft-pill">骨架版</span>
+      <span class="draft-pill">跨年版</span>
     </header>
 
-    <p class="itinerary-intro">四日行程只负责最终时间线。候选地点和取舍仍然留在“选两处”，这里先搭好四天的位置。</p>
+    <p class="itinerary-intro">从 D22 夜车开始，1 月 3 日早上从上饶去南昌。葛仙村、上饶和南昌各住一晚，其他待确认项收进行前 TODO。</p>
 
-    <PorcelainPanel class="selection-banner" :class="{ 'is-ready': selectionReady }" tone="tinted">
+    <PorcelainPanel class="route-banner" tone="tinted">
       <div>
-        <span>当前共同选择</span>
-        <strong>{{ jointNames || '还没有共同选中' }}</strong>
+        <span>固定路线</span>
+        <strong>深圳 → 上饶 → 南昌 → 深圳</strong>
       </div>
-      <span class="selection-state">{{ selectionReady ? '可以搭骨架' : '等待选满两处' }}</span>
+      <RouterLink to="/jiangxi/route">路线说明 <span aria-hidden="true">→</span></RouterLink>
     </PorcelainPanel>
 
-    <PorcelainPanel v-if="!selectionReady" class="empty-note">
-      <span class="empty-seal">候</span>
+    <PorcelainPanel class="pending-banner">
+      <span class="pending-seal">定</span>
       <div>
-        <strong>先选定两处，再决定每天怎么走</strong>
-        <p>下面的 DAY 01–04 会先作为占位，不会提前堆进具体景点。</p>
-        <RouterLink to="/jiangxi/places">回到选两处 <span aria-hidden="true">→</span></RouterLink>
+        <strong>方案 B：1 月 3 日早上出发</strong>
+        <p>1 月 2 日晚留在上饶；1 月 3 日早高铁去南昌。南昌具体车站待确认，优先与返深同站。</p>
       </div>
     </PorcelainPanel>
 
     <section class="day-section" aria-labelledby="day-title">
       <div class="day-section-head">
-        <h2 id="day-title" class="jiangxi-serif">每日骨架</h2>
-        <span>2027 · 元旦</span>
+        <h2 id="day-title" class="jiangxi-serif">完整时间线</h2>
+        <span>2026.12.31 — 2027.01.04</span>
       </div>
 
       <div class="day-list">
-        <article v-for="day in days" :key="day.index" class="day-card" :class="`day-card--${day.tone}`">
+        <article v-for="day in jiangxiItineraryDays" :key="day.date" class="day-card" :class="`day-card--${day.tone}`">
           <div class="day-number" aria-hidden="true">
-            <small>DAY</small>
-            <strong>{{ day.index }}</strong>
+            <small>{{ day.weekday }}</small>
+            <strong>{{ day.date }}</strong>
           </div>
           <div class="day-copy">
             <span>{{ day.kicker }}</span>
             <h3 class="jiangxi-serif">{{ day.title }}</h3>
             <p>{{ day.note }}</p>
+            <small class="day-state">{{ day.state }}</small>
           </div>
-          <span class="pending-dot" aria-label="待确认" />
+          <span v-if="day.state.includes('待')" class="pending-dot" aria-hidden="true" />
         </article>
       </div>
     </section>
@@ -98,12 +58,12 @@ const days = computed(() => [
     <PorcelainPanel class="rule-panel">
       <div class="rule-head">
         <span class="rule-index">路线原则</span>
-        <span>先留白</span>
+        <span>留一点弹性</span>
       </div>
       <ul>
-        <li>深圳往返，优先减少无效折返。</li>
-        <li>每天只安排一个主区域，剩下交给散步和吃饭。</li>
-        <li>交通、住宿和预约确认后再写入时间线。</li>
+        <li>12 月 31 日晚是旅行开始，不把这一晚算成完整游玩日。</li>
+        <li>葛仙村按实际上饶到达时间和体力安排，不硬塞其他点。</li>
+        <li>1 月 3 日早上去南昌，1 月 4 日下午返深；返程前给市区到高铁站留足时间。</li>
       </ul>
     </PorcelainPanel>
   </section>
@@ -125,7 +85,7 @@ const days = computed(() => [
 
 .itinerary-heading h1 {
   margin: 4px 0 0;
-  font-size: 2rem;
+  font-size: 1.9rem;
   font-weight: 600;
   letter-spacing: -0.055em;
 }
@@ -149,7 +109,7 @@ const days = computed(() => [
   line-height: 1.7;
 }
 
-.selection-banner {
+.route-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -157,81 +117,67 @@ const days = computed(() => [
   padding: 14px 15px;
 }
 
-.selection-banner > div {
+.route-banner > div {
   display: grid;
   min-width: 0;
   gap: 2px;
 }
 
-.selection-banner > div span {
+.route-banner > div span {
   color: var(--ink-faint);
   font-size: 0.53rem;
   font-weight: 650;
 }
 
-.selection-banner strong {
+.route-banner strong {
   overflow: hidden;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.selection-state {
+.route-banner > a {
+  display: inline-flex;
   flex: 0 0 auto;
-  padding: 5px 8px;
-  border-radius: 999px;
-  color: var(--ink-faint);
-  background: rgba(32, 38, 34, 0.045);
-  font-size: 0.52rem;
+  align-items: center;
+  gap: 4px;
+  color: var(--cobalt);
+  font-size: 0.56rem;
   font-weight: 700;
 }
 
-.selection-banner.is-ready .selection-state {
-  color: var(--cobalt-deep);
-  background: rgba(49, 93, 130, 0.09);
-}
-
-.empty-note {
+.pending-banner {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 15px;
 }
 
-.empty-seal {
+.pending-seal {
   display: grid;
   width: 36px;
   height: 36px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px dashed rgba(49, 93, 130, 0.2);
+  border: 1px dashed rgba(133, 105, 78, 0.24);
   border-radius: 50%;
-  color: var(--cobalt);
+  color: var(--tea);
   font-family: var(--font-serif);
   font-size: 0.78rem;
 }
 
-.empty-note strong {
+.pending-banner strong {
   display: block;
   font-size: 0.68rem;
   font-weight: 700;
 }
 
-.empty-note p {
-  margin: 3px 0 8px;
+.pending-banner p {
+  margin: 3px 0 0;
   color: var(--ink-muted);
   font-size: 0.57rem;
   line-height: 1.6;
-}
-
-.empty-note a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--cobalt);
-  font-size: 0.59rem;
-  font-weight: 700;
 }
 
 .day-section {
@@ -257,8 +203,9 @@ const days = computed(() => [
 
 .day-section-head > span {
   color: var(--ink-faint);
-  font-size: 0.54rem;
+  font-size: 0.5rem;
   font-weight: 650;
+  text-align: right;
 }
 
 .day-list {
@@ -272,7 +219,7 @@ const days = computed(() => [
   z-index: 0;
   top: 25px;
   bottom: 25px;
-  left: 25px;
+  left: 31px;
   width: 1px;
   background: rgba(49, 93, 130, 0.1);
   content: "";
@@ -282,43 +229,47 @@ const days = computed(() => [
   position: relative;
   z-index: 1;
   display: grid;
-  min-height: 105px;
+  min-height: 121px;
   align-items: center;
   gap: 13px;
-  padding: 13px 15px 13px 12px;
+  padding: 13px 14px 13px 11px;
   border: 1px solid rgba(49, 93, 130, 0.1);
   border-radius: 22px;
   background:
     radial-gradient(circle at 92% 15%, rgba(49, 93, 130, 0.055), transparent 7rem),
     rgba(251, 249, 244, 0.69);
-  grid-template-columns: 48px minmax(0, 1fr) 12px;
+  grid-template-columns: 56px minmax(0, 1fr) 8px;
+}
+
+.day-card--transfer {
+  border-style: dashed;
 }
 
 .day-number {
   display: grid;
-  width: 48px;
-  height: 56px;
+  width: 56px;
+  height: 64px;
   align-content: center;
   justify-items: center;
   gap: 0;
   border: 1px solid rgba(49, 93, 130, 0.14);
-  border-radius: 17px;
+  border-radius: 18px;
   background: rgba(243, 240, 232, 0.86);
 }
 
 .day-number small {
   color: var(--ink-faint);
-  font-size: 0.42rem;
+  font-size: 0.41rem;
   font-weight: 750;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
 }
 
 .day-number strong {
   color: var(--cobalt-deep);
   font-family: var(--font-serif);
-  font-size: 1.28rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.25;
 }
 
 .day-copy {
@@ -329,24 +280,30 @@ const days = computed(() => [
   color: var(--cobalt);
   font-size: 0.51rem;
   font-weight: 750;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .day-copy h3 {
-  overflow: hidden;
   margin: 3px 0 3px;
   font-size: 0.86rem;
   font-weight: 600;
   letter-spacing: -0.025em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .day-copy p {
   margin: 0;
   color: var(--ink-faint);
-  font-size: 0.55rem;
-  line-height: 1.5;
+  font-size: 0.56rem;
+  line-height: 1.55;
+}
+
+.day-state {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--tea);
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 .pending-dot {
@@ -355,6 +312,11 @@ const days = computed(() => [
   border: 1px solid rgba(49, 93, 130, 0.3);
   border-radius: 50%;
   justify-self: end;
+}
+
+.day-card--transfer .pending-dot {
+  border-color: rgba(133, 105, 78, 0.4);
+  border-style: dashed;
 }
 
 .rule-panel {
@@ -411,19 +373,23 @@ const days = computed(() => [
 }
 
 @media (max-width: 360px) {
-  .selection-banner {
+  .route-banner {
     align-items: flex-start;
     flex-direction: column;
     gap: 8px;
   }
 
   .day-card {
-    grid-template-columns: 44px minmax(0, 1fr) 8px;
+    grid-template-columns: 50px minmax(0, 1fr) 6px;
     gap: 10px;
   }
 
   .day-number {
-    width: 44px;
+    width: 50px;
+  }
+
+  .day-list::before {
+    left: 28px;
   }
 }
 </style>

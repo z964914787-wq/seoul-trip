@@ -7,9 +7,10 @@ const router = useRouter()
 
 const tabs = [
   { name: 'jiangxi-overview', label: '概览', index: '01', to: '/jiangxi' },
-  { name: 'jiangxi-places', label: '选两处', index: '02', to: '/jiangxi/places' },
+  { name: 'jiangxi-route', label: '路线', index: '02', to: '/jiangxi/route' },
   { name: 'jiangxi-itinerary', label: '四日行程', index: '03', to: '/jiangxi/itinerary' },
   { name: 'jiangxi-prep', label: '行前准备', index: '04', to: '/jiangxi/prep' },
+  { name: 'jiangxi-expenses', label: '花费', index: '05', to: '/jiangxi/expenses' },
 ]
 
 function isActive(name: string) {
@@ -27,7 +28,7 @@ function isActive(name: string) {
       </button>
 
       <div class="plan-header-copy">
-        <strong>赣北四日</strong>
+        <strong>上饶 · 南昌</strong>
         <small>OUR JIANGXI JOURNEY</small>
       </div>
 
@@ -132,7 +133,7 @@ function isActive(name: string) {
   box-shadow:
     0 9px 28px rgba(45, 58, 51, 0.07),
     inset 0 0 0 1px rgba(255, 255, 255, 0.42);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }

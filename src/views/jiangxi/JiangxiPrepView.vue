@@ -1,37 +1,44 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import PorcelainPanel from '../../components/jiangxi/PorcelainPanel.vue'
+import { jiangxiTodos } from '../../data/jiangxi'
 
 const prepItems = [
   {
     index: '01',
-    title: '城际交通',
-    kicker: '从深圳出发',
-    copy: '往返大交通、城市间移动和最后一公里，等地点确定后再比价。',
-    state: '待地点',
+    title: '去程 D22',
+    kicker: '时间与价格已查到',
+    copy: '12 月 31 日 20:00 深圳站出发，次日 07:34 到上饶站；一等卧上铺 ¥410，下铺 ¥464。',
+    state: '待购票',
   },
   {
     index: '02',
-    title: '住宿位置',
-    kicker: '少折返',
-    copy: '优先靠近第二天的活动区域，先看位置和退改，不急着锁酒店。',
-    state: '待路线',
+    title: '上饶 → 南昌',
+    kicker: '方案 B 已选',
+    copy: '1 月 3 日早上坐高铁去南昌。优先和 1 月 4 日返深使用同一个南昌站。',
+    state: '车站待定',
   },
   {
     index: '03',
-    title: '门票与预约',
-    kicker: '需要提前看',
-    copy: '庐山、博物馆、热门手作体验等是否需要预约，确认后再放进行程。',
-    state: '待确认',
+    title: '三段住宿',
+    kicker: '每晚换一个地方',
+    copy: '1 月 1 日夜宿葛仙村，1 月 2 日夜宿上饶市区，1 月 3 日夜宿南昌；优先可退改。',
+    state: '待订',
   },
   {
     index: '04',
-    title: '天气 · 预算 · 行李',
-    kicker: '出发前再补',
-    copy: '元旦气温、两人预算和轻装清单，会等路线骨架稳定后一起整理。',
-    state: '后置',
+    title: '葛仙村与冬季装备',
+    kicker: '出发前确认',
+    copy: '核对葛仙村交通、预约与夜间活动；准备保暖、防滑和夜车过夜用品。',
+    state: '待确认',
   },
 ]
+
+const priorityLabels = {
+  P0: '先处理',
+  P1: '随后',
+  P2: '出发前',
+}
 </script>
 
 <template>
@@ -39,18 +46,18 @@ const prepItems = [
     <header class="prep-heading">
       <div>
         <p class="eyebrow">Before we go</p>
-        <h1 id="prep-title" class="jiangxi-serif">行前，慢一点准备</h1>
+        <h1 id="prep-title" class="jiangxi-serif">行前，按路线准备</h1>
       </div>
       <span class="prep-seal">备</span>
     </header>
 
-    <p class="prep-intro">先把需要确认的项目放进固定位置。等两处地点定下来，再逐项补真实信息。</p>
+    <p class="prep-intro">方案 B 已定：1 月 3 日早上从上饶去南昌。已确认的信息放在前面，其余收进 TODO，后面逐项处理。</p>
 
     <PorcelainPanel class="prep-lead" tone="tinted">
       <span class="lead-mark" aria-hidden="true">茶</span>
       <div>
-        <strong>先留位置，不做无效功课</strong>
-        <p>现在只整理“需要决定什么”，不提前堆满酒店、班次和景点清单。</p>
+        <strong>已锁定：葛仙村 1 晚 + 上饶 1 晚 + 南昌 1 晚</strong>
+        <p>D22 与转场时间已定；接下来只处理南昌同站、返程票、住宿和景点预约。</p>
       </div>
     </PorcelainPanel>
 
@@ -68,16 +75,42 @@ const prepItems = [
       </article>
     </div>
 
+    <section class="todo-section" aria-labelledby="todo-title">
+      <header class="todo-heading">
+        <div>
+          <p class="eyebrow">Todo</p>
+          <h2 id="todo-title" class="jiangxi-serif">待确认清单</h2>
+        </div>
+        <span>按优先级</span>
+      </header>
+      <p class="todo-intro">先处理 P0，其他项目后面再逐项看，不急着一次填满。</p>
+
+      <div class="todo-list">
+        <article
+          v-for="todo in jiangxiTodos"
+          :key="todo.id"
+          class="todo-item"
+          :class="`todo-item--${todo.priority.toLowerCase()}`"
+        >
+          <span class="todo-priority">{{ todo.priority }}</span>
+          <div class="todo-copy">
+            <h3>{{ todo.title }}</h3>
+            <p>{{ todo.detail }}</p>
+          </div>
+          <span class="todo-status">{{ priorityLabels[todo.priority] }}</span>
+        </article>
+      </div>
+    </section>
+
     <PorcelainPanel class="prep-next">
       <div>
-        <span>下一步</span>
-        <strong>地点确定后，再打开具体准备项</strong>
+        <span>路线基准</span>
+        <strong>1.1 葛仙村 · 1.2 上饶 · 1.3 南昌</strong>
       </div>
-      <RouterLink to="/jiangxi/places">去看看候选地点 <span aria-hidden="true">→</span></RouterLink>
+      <RouterLink to="/jiangxi/route">回到路线页 <span aria-hidden="true">→</span></RouterLink>
     </PorcelainPanel>
   </section>
 </template>
-
 <style scoped>
 .prep-view {
   display: grid;
@@ -244,6 +277,116 @@ const prepItems = [
   line-height: 1.65;
 }
 
+.todo-section {
+  display: grid;
+  gap: 10px;
+}
+
+.todo-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 2px 0;
+}
+
+.todo-heading h2 {
+  margin: 3px 0 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.todo-heading > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid rgba(49, 93, 130, 0.13);
+  border-radius: 999px;
+  color: var(--cobalt);
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 0.49rem;
+  font-weight: 700;
+}
+
+.todo-intro {
+  margin: 0 2px 2px;
+  color: var(--ink-muted);
+  font-size: 0.59rem;
+  line-height: 1.6;
+}
+
+.todo-list {
+  display: grid;
+  gap: 8px;
+}
+
+.todo-item {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 10px;
+  padding: 13px 13px 13px 12px;
+  border: 1px solid rgba(49, 93, 130, 0.1);
+  border-radius: 19px;
+  background: rgba(251, 249, 244, 0.68);
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+
+.todo-priority {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--cobalt);
+  background: rgba(49, 93, 130, 0.08);
+  font-size: 0.49rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.todo-copy {
+  min-width: 0;
+}
+
+.todo-copy h3 {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+.todo-copy p {
+  margin: 3px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.55rem;
+  line-height: 1.6;
+}
+
+.todo-status {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 999px;
+  color: var(--ink-faint);
+  background: rgba(32, 38, 34, 0.045);
+  font-size: 0.47rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.todo-item--p0 .todo-priority {
+  color: var(--tea);
+  background: rgba(133, 105, 78, 0.09);
+}
+
+.todo-item--p1 .todo-priority {
+  color: #56756e;
+  background: rgba(126, 157, 150, 0.11);
+}
+
+.todo-item--p2 {
+  background: rgba(251, 249, 244, 0.54);
+}
+
 .prep-next {
   display: flex;
   align-items: center;
@@ -288,6 +431,14 @@ const prepItems = [
 @media (max-width: 360px) {
   .prep-heading h1 {
     font-size: 1.68rem;
+  }
+
+  .todo-item {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .todo-status {
+    display: none;
   }
 
   .prep-next {
