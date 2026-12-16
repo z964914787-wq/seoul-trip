@@ -18,7 +18,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
             上饶进，<br />
             <em>南昌出。</em>
           </h1>
-          <p>从深圳坐夜车出发，葛仙村、上饶市区和南昌各留出清楚的呼吸感。</p>
+          <p>从深圳坐夜车出发，葛仙村日游后回上饶市区连住两晚，再去南昌收尾。</p>
         </div>
 
         <div class="hero-dish" aria-hidden="true">
@@ -53,7 +53,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
         <span class="tiny-seal">定</span>
         <div>
           <strong>不再做地点选择</strong>
-          <p>方案 B 已定：1 月 2 日夜宿上饶，1 月 3 日早上坐高铁去南昌；其他事项收进行前 TODO。</p>
+          <p>方案 B 已定：1 月 1 日、2 日都住上饶市区（酒店待定），1 月 3 日早上坐高铁去南昌并住一晚。</p>
         </div>
       </div>
     </PorcelainPanel>
@@ -98,7 +98,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
           <span class="quick-index">04</span>
           <span class="quick-copy">
             <strong>行前准备</strong>
-            <small>D22、三段住宿、南昌同站和返深高铁</small>
+            <small>D22、两段住宿、南昌同站和返深高铁</small>
           </span>
           <span class="quick-arrow" aria-hidden="true">↗</span>
         </RouterLink>

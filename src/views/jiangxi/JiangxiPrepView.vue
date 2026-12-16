@@ -20,16 +20,16 @@ const prepItems = [
   },
   {
     index: '03',
-    title: '三段住宿',
-    kicker: '每晚换一个地方',
-    copy: '1 月 1 日夜宿葛仙村，1 月 2 日夜宿上饶市区，1 月 3 日夜宿南昌；优先可退改。',
-    state: '待订',
+    title: '两段住宿',
+    kicker: '上饶 2 晚 + 南昌 1 晚',
+    copy: '1 月 1 日、2 日连住上饶市区，1 月 3 日住南昌；两处具体位置待定，优先可退改。',
+    state: '地点待定',
   },
   {
     index: '04',
-    title: '葛仙村与冬季装备',
+    title: '葛仙村日游与冬季装备',
     kicker: '出发前确认',
-    copy: '核对葛仙村交通、预约与夜间活动；准备保暖、防滑和夜车过夜用品。',
+    copy: '1 月 1 日从上饶市区往返葛仙村，核对交通、行李寄存与预约；准备保暖、防滑用品。',
     state: '待确认',
   },
 ]
@@ -56,8 +56,8 @@ const priorityLabels = {
     <PorcelainPanel class="prep-lead" tone="tinted">
       <span class="lead-mark" aria-hidden="true">茶</span>
       <div>
-        <strong>已锁定：葛仙村 1 晚 + 上饶 1 晚 + 南昌 1 晚</strong>
-        <p>D22 与转场时间已定；接下来只处理南昌同站、返程票、住宿和景点预约。</p>
+        <strong>已锁定：上饶市区连住 2 晚 + 南昌 1 晚</strong>
+        <p>D22 与转场时间已定；接下来优先处理车票、两处住宿位置和南昌同站。</p>
       </div>
     </PorcelainPanel>
 
@@ -105,7 +105,7 @@ const priorityLabels = {
     <PorcelainPanel class="prep-next">
       <div>
         <span>路线基准</span>
-        <strong>1.1 葛仙村 · 1.2 上饶 · 1.3 南昌</strong>
+        <strong>1.1—2 上饶市区 · 1.3 南昌</strong>
       </div>
       <RouterLink to="/jiangxi/route">回到路线页 <span aria-hidden="true">→</span></RouterLink>
     </PorcelainPanel>

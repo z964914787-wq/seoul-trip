@@ -14,7 +14,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
       <span class="route-pill">方案 B</span>
     </header>
 
-    <p class="route-intro">上饶进、南昌出。1 月 3 日早上坐高铁去南昌，1 月 1 日夜宿葛仙村、1 月 2 日夜宿上饶，三处夜晚都保留。</p>
+    <p class="route-intro">上饶进、南昌出。1 月 1 日葛仙村日游后回上饶市区，1 日、2 日连住两晚；1 月 3 日早上去南昌并住一晚。</p>
 
     <PorcelainPanel class="route-summary" tone="tinted">
       <div class="summary-top">
@@ -31,7 +31,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
         <li>
           <span>01.01—02</span>
           <strong>上饶</strong>
-          <small>葛仙村 · 上饶市区</small>
+          <small>葛仙村日游 · 上饶连住 2 晚</small>
         </li>
         <li class="route-arrow" aria-hidden="true">→</li>
         <li>

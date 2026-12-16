@@ -14,7 +14,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
       <span class="draft-pill">跨年版</span>
     </header>
 
-    <p class="itinerary-intro">从 D22 夜车开始，1 月 3 日早上从上饶去南昌。葛仙村、上饶和南昌各住一晚，其他待确认项收进行前 TODO。</p>
+    <p class="itinerary-intro">从 D22 夜车开始，1 月 1 日葛仙村日游后回上饶市区，1 日、2 日连住两晚；3 日早上去南昌并住一晚。</p>
 
     <PorcelainPanel class="route-banner" tone="tinted">
       <div>
@@ -28,7 +28,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
       <span class="pending-seal">定</span>
       <div>
         <strong>方案 B：1 月 3 日早上出发</strong>
-        <p>1 月 2 日晚留在上饶；1 月 3 日早高铁去南昌。南昌具体车站待确认，优先与返深同站。</p>
+        <p>1 月 1 日、2 日都住上饶市区，酒店位置待定；3 日早高铁去南昌。南昌具体车站待确认，优先与返深同站。</p>
       </div>
     </PorcelainPanel>
 
@@ -62,7 +62,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
       </div>
       <ul>
         <li>12 月 31 日晚是旅行开始，不把这一晚算成完整游玩日。</li>
-        <li>葛仙村按实际上饶到达时间和体力安排，不硬塞其他点。</li>
+        <li>葛仙村日游后回上饶市区，1 月 1 日、2 日不换酒店，减少搬运行李。</li>
         <li>1 月 3 日早上去南昌，1 月 4 日下午返深；返程前给市区到高铁站留足时间。</li>
       </ul>
     </PorcelainPanel>
