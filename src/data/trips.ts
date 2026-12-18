@@ -18,9 +18,9 @@ const baseUrl = import.meta.env.BASE_URL
 export const trips: Trip[] = [
   {
     id: 'jiangxi',
-    title: '上饶 · 南昌',
-    kicker: '2026.12.31—2027.01.04 · 深圳出发',
-    meta: '跨年 4 天 · 2 人 · 路线已定',
+    title: '南昌 · 景德镇',
+    kicker: '2027.01.01—01.03 · 深圳出发',
+    meta: '跨年 3 天 · 2 人 · 酒店已订',
     status: 'planning',
     statusLabel: '正在规划',
     mark: '赣',

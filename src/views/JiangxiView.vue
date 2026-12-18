@@ -8,7 +8,7 @@ const router = useRouter()
 const tabs = [
   { name: 'jiangxi-overview', label: '概览', index: '01', to: '/jiangxi' },
   { name: 'jiangxi-route', label: '路线', index: '02', to: '/jiangxi/route' },
-  { name: 'jiangxi-itinerary', label: '四日行程', index: '03', to: '/jiangxi/itinerary' },
+  { name: 'jiangxi-itinerary', label: '三日行程', index: '03', to: '/jiangxi/itinerary' },
   { name: 'jiangxi-prep', label: '行前准备', index: '04', to: '/jiangxi/prep' },
   { name: 'jiangxi-expenses', label: '花费', index: '05', to: '/jiangxi/expenses' },
 ]
@@ -28,7 +28,7 @@ function isActive(name: string) {
       </button>
 
       <div class="plan-header-copy">
-        <strong>上饶 · 南昌</strong>
+        <strong>南昌 · 景德镇</strong>
         <small>OUR JIANGXI JOURNEY</small>
       </div>
 

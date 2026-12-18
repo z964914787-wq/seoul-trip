@@ -6,12 +6,9 @@ export type ExpenseCategoryId =
   | 'shopping'
   | 'other'
 
-export type JiangxiTripDayId =
-  | '2026-12-31'
-  | '2027-01-01'
-  | '2027-01-02'
-  | '2027-01-03'
-  | '2027-01-04'
+export type ExpenseSource = 'baseline' | 'local'
+
+export type JiangxiTripDayId = '2027-01-01' | '2027-01-02' | '2027-01-03'
 
 export interface ExpenseCategory {
   id: ExpenseCategoryId
@@ -36,6 +33,7 @@ export interface ExpenseRecord {
   title: string
   tripDate: JiangxiTripDayId
   createdAt: string
+  source: ExpenseSource
 }
 
 export interface NewExpenseInput {
@@ -91,11 +89,33 @@ export const expenseCategories: ExpenseCategory[] = [
 ]
 
 export const jiangxiTripDays: JiangxiTripDay[] = [
-  { id: '2026-12-31', date: '12.31', label: '12.31', caption: '出发' },
-  { id: '2027-01-01', date: '01.01', label: '01.01', caption: '葛仙村' },
-  { id: '2027-01-02', date: '01.02', label: '01.02', caption: '上饶' },
-  { id: '2027-01-03', date: '01.03', label: '01.03', caption: '南昌' },
-  { id: '2027-01-04', date: '01.04', label: '01.04', caption: '返程' },
+  { id: '2027-01-01', date: '01.01', label: '01.01', caption: '南昌抵达' },
+  { id: '2027-01-02', date: '01.02', label: '01.02', caption: '南昌' },
+  { id: '2027-01-03', date: '01.03', label: '01.03', caption: '景德镇 · 返程' },
+]
+
+// 只放已经确认发生的支出。1 月 3 日两段车票未开售，不提前计入已花费。
+export const baselineExpenses: ExpenseRecord[] = [
+  {
+    id: 'baseline-outbound-2027-01-01',
+    tripId: 'jiangxi-2027',
+    category: 'transport',
+    amountCents: 88000,
+    title: '深圳北 → 南昌东 二等座 2 人（08:35 已出票）',
+    tripDate: '2027-01-01',
+    createdAt: '2026-12-18T00:00:00.000Z',
+    source: 'baseline',
+  },
+  {
+    id: 'baseline-hotel-2027-01-01',
+    tripId: 'jiangxi-2027',
+    category: 'stay',
+    amountCents: 36200,
+    title: '如家派柏·云酒店 2 晚（已订）',
+    tripDate: '2027-01-01',
+    createdAt: '2026-12-18T00:00:01.000Z',
+    source: 'baseline',
+  },
 ]
 
 export function getExpenseCategory(id: ExpenseCategoryId) {
@@ -108,5 +128,5 @@ export function formatExpenseAmount(amountCents: number) {
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: 2,
   })
-  return `¥${amount}`
+  return '¥' + amount
 }

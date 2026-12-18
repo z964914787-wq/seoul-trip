@@ -8,17 +8,17 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
   <section class="overview-view space-view" aria-labelledby="jiangxi-title">
     <section class="plan-hero porcelain-crackle">
       <div class="hero-topline">
-        <span>江西 · 跨年四日</span>
+        <span>江西 · 跨年三日</span>
         <span class="hero-status"><i />路线已定</span>
       </div>
 
       <div class="hero-main">
         <div class="hero-copy">
           <h1 id="jiangxi-title" class="jiangxi-serif">
-            上饶进，<br />
-            <em>南昌出。</em>
+            南昌两晚，<br />
+            <em>景德镇一日。</em>
           </h1>
-          <p>从深圳坐夜车出发，葛仙村日游后回上饶市区连住两晚，再去南昌收尾。</p>
+          <p>1 月 1 日从深圳北出发，南昌连续住两晚，1 月 3 日早去景德镇玩一天，晚上直接返深。</p>
         </div>
 
         <div class="hero-dish" aria-hidden="true">
@@ -35,11 +35,11 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
         </div>
         <div>
           <span>去程</span>
-          <strong>12.31 20:00</strong>
+          <strong>01.01 08:35</strong>
         </div>
         <div>
           <span>返程</span>
-          <strong>01.04 下午</strong>
+          <strong>01.03 晚</strong>
         </div>
         <div>
           <span>同行</span>
@@ -52,8 +52,8 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
       <div class="route-note__head">
         <span class="tiny-seal">定</span>
         <div>
-          <strong>不再做地点选择</strong>
-          <p>方案 B 已定：1 月 1 日、2 日都住上饶市区（酒店待定），1 月 3 日早上坐高铁去南昌并住一晚。</p>
+          <strong>三日路线已干净收口</strong>
+          <p>去程已出票、南昌酒店已订；06:55 的 ¥390 车票只是改签候补，成功后再把费用从 ¥880 调到 ¥780。</p>
         </div>
       </div>
     </PorcelainPanel>
@@ -62,7 +62,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
       <div class="route-panel__head">
         <div>
           <p class="eyebrow">Our route</p>
-          <h2 class="jiangxi-serif">四天怎么走</h2>
+          <h2 class="jiangxi-serif">三天怎么走</h2>
         </div>
         <RouterLink to="/jiangxi/route">路线详情 <span aria-hidden="true">→</span></RouterLink>
       </div>
@@ -88,8 +88,8 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
         <RouterLink class="quick-link" to="/jiangxi/itinerary">
           <span class="quick-index">03</span>
           <span class="quick-copy">
-            <strong>四日行程</strong>
-            <small>查看 12.31 夜车到 01.04 返程的完整时间线</small>
+            <strong>三日行程</strong>
+            <small>查看 01.01 出发到 01.03 返深的完整时间线</small>
           </span>
           <span class="quick-arrow" aria-hidden="true">↗</span>
         </RouterLink>
@@ -98,7 +98,7 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
           <span class="quick-index">04</span>
           <span class="quick-copy">
             <strong>行前准备</strong>
-            <small>D22、两段住宿、南昌同站和返深高铁</small>
+            <small>改签结果、景德镇段开售、行李寄存和早班车</small>
           </span>
           <span class="quick-arrow" aria-hidden="true">↗</span>
         </RouterLink>

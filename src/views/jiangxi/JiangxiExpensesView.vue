@@ -10,13 +10,18 @@ import {
 } from '../../data/expenses'
 import { useTripExpenses } from '../../composables/useTripExpenses'
 
-const { records, totalCents, averageCents, addExpense, removeExpense } = useTripExpenses()
+const { records, differenceRecords, totalCents, averageCents, addExpense, removeExpense } =
+  useTripExpenses()
 
 const formOpen = ref(false)
 const formError = ref('')
 const amountInput = ref<HTMLInputElement | null>(null)
 const expandedId = ref<string | null>(null)
+const copyState = ref<'idle' | 'success' | 'fallback'>('idle')
+const copyFeedback = ref('')
+const copyFallbackText = ref('')
 let previousBodyOverflow = ''
+let copyFeedbackTimer: number | undefined
 
 function currentTripDayId(): JiangxiTripDayId {
   const now = new Date()
@@ -25,7 +30,7 @@ function currentTripDayId(): JiangxiTripDayId {
     String(now.getMonth() + 1).padStart(2, '0'),
     String(now.getDate()).padStart(2, '0'),
   ].join('-')
-  return (jiangxiTripDays.find((day) => day.id === today)?.id ?? '2026-12-31') as JiangxiTripDayId
+  return (jiangxiTripDays.find((day) => day.id === today)?.id ?? '2027-01-01') as JiangxiTripDayId
 }
 
 const form = reactive({
@@ -137,6 +142,62 @@ function deleteRecord(id: string) {
   }
 }
 
+function resetCopyFeedback() {
+  if (copyFeedbackTimer) window.clearTimeout(copyFeedbackTimer)
+  copyFeedbackTimer = window.setTimeout(() => {
+    copyFeedback.value = ''
+    if (copyState.value === 'success') copyState.value = 'idle'
+  }, 3200)
+}
+
+function legacyCopy(text: string) {
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  textarea.style.pointerEvents = 'none'
+  document.body.appendChild(textarea)
+  textarea.select()
+  const copied = document.execCommand('copy')
+  textarea.remove()
+  return copied
+}
+
+async function copyDifferenceRecords() {
+  if (differenceRecords.value.length === 0) return
+
+  const payload = {
+    tripId: 'jiangxi-2027',
+    exportedAt: new Date().toISOString(),
+    expenses: differenceRecords.value.map((record) => ({
+      tripDate: record.tripDate,
+      category: record.category,
+      amount: Number((record.amountCents / 100).toFixed(2)),
+      title: record.title,
+    })),
+  }
+  const text = JSON.stringify(payload, null, 2)
+  copyFallbackText.value = ''
+
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable')
+    await navigator.clipboard.writeText(text)
+  } catch {
+    if (!legacyCopy(text)) {
+      copyFallbackText.value = text
+      copyState.value = 'fallback'
+      copyFeedback.value = '自动复制失败，请在下方文本框中长按复制。'
+      resetCopyFeedback()
+      return
+    }
+  }
+
+  copyState.value = 'success'
+  copyFeedback.value = `已复制 ${differenceRecords.value.length} 笔手机新增记录。`
+  resetCopyFeedback()
+}
+
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && formOpen.value) closeForm()
 }
@@ -154,6 +215,7 @@ onMounted(() => window.addEventListener('keydown', handleKeydown))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', handleKeydown)
   document.body.style.overflow = previousBodyOverflow
+  if (copyFeedbackTimer) window.clearTimeout(copyFeedbackTimer)
 })
 </script>
 
@@ -200,7 +262,7 @@ onBeforeUnmount(() => {
         </ul>
         <div v-else class="legend-empty">
           <strong>分类会在这里展开</strong>
-          <p>从 D22 车票开始，买好后再记第一笔。</p>
+          <p>固定账和手机新增会一起汇总。</p>
         </div>
       </div>
 
@@ -211,7 +273,7 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <span>当前记录</span>
-          <strong>{{ records.length ? '实时统计' : '等待第一笔' }}</strong>
+          <strong>固定账 + 本机新增</strong>
         </div>
       </div>
     </section>
@@ -248,14 +310,43 @@ onBeforeUnmount(() => {
           <p class="eyebrow">Records</p>
           <h2 id="records-title" class="jiangxi-serif">消费明细</h2>
         </div>
-        <span>{{ records.length }} 笔</span>
+        <div class="records-heading-actions">
+          <span>{{ records.length }} 笔</span>
+          <button
+            type="button"
+            class="copy-difference-button"
+            :class="{ 'is-success': copyState === 'success' }"
+            :disabled="differenceRecords.length === 0"
+            @click="copyDifferenceRecords"
+          >
+            {{ copyState === 'success' ? '已复制' : '复制差异数据' }}
+            <small v-if="differenceRecords.length">{{ differenceRecords.length }}</small>
+          </button>
+        </div>
       </header>
+
+      <div class="ledger-sync-note">
+        <span class="sync-dot" aria-hidden="true" />
+        <p>已出票去程和已订酒店是源码固定账；手机“记一笔”只存当前设备。复制差异后发给小助手，就能合并进下一版。</p>
+      </div>
+
+      <p v-if="copyFeedback" class="copy-feedback" :class="`copy-feedback--${copyState}`" role="status">
+        {{ copyFeedback }}
+      </p>
+      <textarea
+        v-if="copyFallbackText"
+        class="copy-fallback"
+        :value="copyFallbackText"
+        readonly
+        rows="8"
+        aria-label="待复制的差异消费数据"
+      />
 
       <div v-if="dailyGroups.length === 0" class="empty-records">
         <span class="empty-seal" aria-hidden="true">账</span>
         <div>
           <strong>还没有消费记录</strong>
-          <p>车票还没买也没关系。开售后点“记一笔”，之后每一笔都会自动归类和汇总。</p>
+          <p>固定账会随源码显示；点“记一笔”新增的手机记录会单独汇总并支持复制。</p>
         </div>
       </div>
 
@@ -293,15 +384,25 @@ onBeforeUnmount(() => {
                 </span>
                 <span class="record-copy">
                   <strong>{{ record.title }}</strong>
-                  <small>{{ getExpenseCategory(record.category).label }} · {{ day.label }}</small>
+                  <small class="record-meta">
+                    <span>{{ getExpenseCategory(record.category).label }} · {{ day.label }}</span>
+                    <span class="record-source" :class="`record-source--${record.source}`">
+                      {{ record.source === 'baseline' ? '固定账' : '手机新增' }}
+                    </span>
+                  </small>
                 </span>
                 <strong class="record-amount">{{ formatExpenseAmount(record.amountCents) }}</strong>
                 <span class="record-chevron" aria-hidden="true">{{ expandedId === record.id ? '−' : '+' }}</span>
               </button>
 
               <div v-if="expandedId === record.id" class="record-detail">
-                <span>记录时间 {{ new Date(record.createdAt).toLocaleString('zh-CN', { hour12: false }) }}</span>
-                <button type="button" @click="deleteRecord(record.id)">删除这条</button>
+                <div class="record-detail-copy">
+                  <span>记录时间 {{ new Date(record.createdAt).toLocaleString('zh-CN', { hour12: false }) }}</span>
+                  <small v-if="record.source === 'baseline'">源码固定账，请在项目更新中修改</small>
+                </div>
+                <button v-if="record.source === 'local'" type="button" @click="deleteRecord(record.id)">
+                  删除这条
+                </button>
               </div>
             </article>
           </div>
@@ -669,6 +770,113 @@ onBeforeUnmount(() => {
   font-weight: 650;
 }
 
+.records-heading-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.records-heading-actions > span {
+  color: var(--ink-faint);
+  font-size: 0.51rem;
+  font-weight: 650;
+}
+
+.copy-difference-button {
+  display: inline-flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 9px;
+  border: 1px solid rgba(49, 93, 130, 0.13);
+  border-radius: 999px;
+  color: var(--cobalt);
+  background: rgba(255, 255, 255, 0.5);
+  font-size: 0.48rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.copy-difference-button small {
+  display: grid;
+  min-width: 15px;
+  height: 15px;
+  place-items: center;
+  border-radius: 50%;
+  color: #f8f5ed;
+  background: var(--cobalt);
+  font-size: 0.4rem;
+}
+
+.copy-difference-button:disabled {
+  color: var(--ink-faint);
+  background: rgba(32, 38, 34, 0.035);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.copy-difference-button.is-success {
+  color: #56756e;
+  border-color: rgba(126, 157, 150, 0.22);
+  background: rgba(126, 157, 150, 0.1);
+}
+
+.ledger-sync-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px dashed rgba(49, 93, 130, 0.12);
+  border-radius: 14px;
+  background: rgba(251, 249, 244, 0.42);
+}
+
+.sync-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  margin-top: 0.34rem;
+  border-radius: 50%;
+  background: var(--celadon);
+}
+
+.ledger-sync-note p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.51rem;
+  line-height: 1.55;
+}
+
+.copy-feedback {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: #56756e;
+  background: rgba(126, 157, 150, 0.09);
+  font-size: 0.51rem;
+  line-height: 1.5;
+}
+
+.copy-feedback--fallback {
+  color: var(--tea);
+  background: rgba(133, 105, 78, 0.075);
+}
+
+.copy-fallback {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid rgba(49, 93, 130, 0.12);
+  border-radius: 14px;
+  color: var(--ink-muted);
+  background: rgba(251, 249, 244, 0.7);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.54rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
 .category-list {
   display: grid;
   gap: 7px;
@@ -864,10 +1072,38 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-.record-copy small {
+.record-meta {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
   color: var(--ink-faint);
   font-size: 0.49rem;
   font-weight: 600;
+}
+
+.record-meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-source {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 999px;
+  font-size: 0.42rem;
+  font-weight: 750;
+}
+
+.record-source--baseline {
+  color: var(--cobalt);
+  background: rgba(49, 93, 130, 0.075);
+}
+
+.record-source--local {
+  color: var(--tea);
+  background: rgba(133, 105, 78, 0.08);
 }
 
 .record-amount {
@@ -884,18 +1120,30 @@ onBeforeUnmount(() => {
 
 .record-detail {
   display: flex;
-  align-items: center;
+  min-width: 0;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   padding: 0 12px 10px 51px;
 }
 
-.record-detail span {
+.record-detail-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.record-detail-copy span {
   overflow: hidden;
   color: var(--ink-faint);
   font-size: 0.48rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.record-detail-copy small {
+  color: var(--ink-faint);
+  font-size: 0.44rem;
 }
 
 .record-detail button {

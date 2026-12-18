@@ -69,9 +69,9 @@ function openTrip(trip: Trip) {
 
         <TripCard :trip="currentTrip" featured @open="openTrip" />
 
-        <div class="trip-glance glass-panel" aria-label="上饶南昌跨年行程概要">
+        <div class="trip-glance glass-panel" aria-label="南昌景德镇三日行程概要">
           <div class="glance-item">
-            <strong>4</strong>
+            <strong>3</strong>
             <span>天</span>
           </div>
           <span class="glance-divider" />
@@ -82,7 +82,7 @@ function openTrip(trip: Trip) {
           <span class="glance-divider" />
           <div class="glance-choice">
             <span>路线已定</span>
-            <strong>葛仙村 · 上饶市区 · 南昌</strong>
+            <strong>南昌两晚 · 景德镇一日</strong>
           </div>
         </div>
       </section>
@@ -101,7 +101,7 @@ function openTrip(trip: Trip) {
 
       <div class="home-note">
         <span class="note-line" aria-hidden="true" />
-        <p>路线已经定下。接下来只把车票、转场和住宿，一步步落到实处。</p>
+        <p>去程和南昌酒店已经落定，接下来只等改签结果与景德镇段开售。</p>
       </div>
     </div>
   </div>

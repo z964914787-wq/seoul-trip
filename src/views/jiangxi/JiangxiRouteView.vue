@@ -11,33 +11,33 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
         <p class="eyebrow">Route fixed</p>
         <h1 id="route-title" class="jiangxi-serif">路线已定</h1>
       </div>
-      <span class="route-pill">方案 B</span>
+      <span class="route-pill">三日路线</span>
     </header>
 
-    <p class="route-intro">上饶进、南昌出。1 月 1 日葛仙村日游后回上饶市区，1 日、2 日连住两晚；1 月 3 日早上去南昌并住一晚。</p>
+    <p class="route-intro">深圳进南昌，南昌住两晚；1 月 3 日早去景德镇玩一天，晚上从景德镇北直接返深。</p>
 
     <PorcelainPanel class="route-summary" tone="tinted">
       <div class="summary-top">
         <span>跨年路线</span>
-        <strong>深圳 → 上饶 → 南昌 → 深圳</strong>
+        <strong>深圳 → 南昌 → 景德镇 → 深圳</strong>
       </div>
       <ol class="route-strip" aria-label="路线概览">
         <li>
-          <span>12.31</span>
-          <strong>深圳</strong>
-          <small>20:00 · D22</small>
+          <span>01.01</span>
+          <strong>深圳北</strong>
+          <small>08:35 出发</small>
         </li>
         <li class="route-arrow" aria-hidden="true">→</li>
         <li>
           <span>01.01—02</span>
-          <strong>上饶</strong>
-          <small>葛仙村日游 · 上饶连住 2 晚</small>
+          <strong>南昌</strong>
+          <small>住 2 晚 · 市区慢游</small>
         </li>
         <li class="route-arrow" aria-hidden="true">→</li>
         <li>
-          <span>01.03—04</span>
-          <strong>南昌</strong>
-          <small>早高铁 · 下午返深</small>
+          <span>01.03</span>
+          <strong>景德镇</strong>
+          <small>一日游 · 晚上返深</small>
         </li>
       </ol>
     </PorcelainPanel>
@@ -94,7 +94,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
     </PorcelainPanel>
 
     <RouterLink class="next-link" to="/jiangxi/itinerary">
-      <span>查看四日时间线</span>
+      <span>查看三日时间线</span>
       <span aria-hidden="true">→</span>
     </RouterLink>
   </section>
@@ -246,7 +246,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
   content: "";
 }
 
-.stop-card--station-pending {
+.stop-card--pending {
   border-color: rgba(133, 105, 78, 0.14);
   background:
     radial-gradient(circle at 94% 11%, rgba(133, 105, 78, 0.07), transparent 8rem),
@@ -279,7 +279,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
   font-weight: 700;
 }
 
-.stop-card--station-pending .stop-state {
+.stop-card--pending .stop-state {
   color: var(--tea);
   background: rgba(133, 105, 78, 0.08);
 }
@@ -307,7 +307,7 @@ import { jiangxiRouteStops, transferDecision } from '../../data/jiangxi'
   font-size: 1.25rem;
 }
 
-.stop-card--station-pending .stop-glyph {
+.stop-card--pending .stop-glyph {
   border-color: rgba(133, 105, 78, 0.15);
   color: var(--tea);
 }

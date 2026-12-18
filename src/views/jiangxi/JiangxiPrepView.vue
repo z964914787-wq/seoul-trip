@@ -6,30 +6,30 @@ import { jiangxiTodos } from '../../data/jiangxi'
 const prepItems = [
   {
     index: '01',
-    title: '去程 D22',
-    kicker: '时间与价格已查到',
-    copy: '12 月 31 日 20:00 深圳站出发，次日 07:34 到上饶站；一等卧上铺 ¥410，下铺 ¥464。',
-    state: '待购票',
+    title: '去程已出票',
+    kicker: '08:35 深圳北 → 南昌东',
+    copy: '当前二等座 ¥440 / 人，两人共 ¥880；另有 06:55 / ¥390 的改签候补，成功后再更新费用。',
+    state: '已出票',
   },
   {
     index: '02',
-    title: '上饶 → 南昌',
-    kicker: '方案 B 已选',
-    copy: '1 月 3 日早上坐高铁去南昌。优先和 1 月 4 日返深使用同一个南昌站。',
-    state: '车站待定',
+    title: '南昌酒店已订',
+    kicker: '2 晚 · ¥362',
+    copy: '如家派柏·云酒店（南昌青山湖万达李巷地铁站店），青山湖区解放东路 1888 号；1 月 1 日、2 日连住。',
+    state: '已确认',
   },
   {
     index: '03',
-    title: '两段住宿',
-    kicker: '上饶 2 晚 + 南昌 1 晚',
-    copy: '1 月 1 日、2 日连住上饶市区，1 月 3 日住南昌；两处具体位置待定，优先可退改。',
-    state: '地点待定',
+    title: '南昌 → 景德镇 → 深圳',
+    kicker: '1 月 3 日 · 待购票',
+    copy: '07:08 南昌东 → 07:50 景德镇北；18:39 景德镇北 → 22:54 深圳北。两段票 12 月 20 日开售。',
+    state: '12.20 开售',
   },
   {
     index: '04',
-    title: '葛仙村日游与冬季装备',
+    title: '行李寄存与早班车',
     kicker: '出发前确认',
-    copy: '1 月 1 日从上饶市区往返葛仙村，核对交通、行李寄存与预约；准备保暖、防滑用品。',
+    copy: '确认景德镇寄存点营业时间，并提前预约南昌酒店到南昌东的清晨用车。',
     state: '待确认',
   },
 ]
@@ -51,13 +51,13 @@ const priorityLabels = {
       <span class="prep-seal">备</span>
     </header>
 
-    <p class="prep-intro">方案 B 已定：1 月 3 日早上从上饶去南昌。已确认的信息放在前面，其余收进 TODO，后面逐项处理。</p>
+    <p class="prep-intro">去程和南昌酒店已经确认；改签、景德镇车票与行李寄存继续逐项处理，不把未购票的支出提前算掉。</p>
 
     <PorcelainPanel class="prep-lead" tone="tinted">
       <span class="lead-mark" aria-hidden="true">茶</span>
       <div>
-        <strong>已锁定：上饶市区连住 2 晚 + 南昌 1 晚</strong>
-        <p>D22 与转场时间已定；接下来优先处理车票、两处住宿位置和南昌同站。</p>
+        <strong>已锁定：去程车票 + 南昌 2 晚酒店</strong>
+        <p>当前已确认支出 ¥1,242；接下来盯改签结果，并在 12 月 20 日开售后购买景德镇两段票。</p>
       </div>
     </PorcelainPanel>
 
@@ -105,7 +105,7 @@ const priorityLabels = {
     <PorcelainPanel class="prep-next">
       <div>
         <span>路线基准</span>
-        <strong>1.1—2 上饶市区 · 1.3 南昌</strong>
+        <strong>1.1 南昌抵达 · 1.2 南昌市区 · 1.3 景德镇返深</strong>
       </div>
       <RouterLink to="/jiangxi/route">回到路线页 <span aria-hidden="true">→</span></RouterLink>
     </PorcelainPanel>
