@@ -20,13 +20,20 @@ const prepItems = [
   },
   {
     index: '03',
+    title: '江西省博物馆已预约',
+    kicker: '1 月 1 日下午场',
+    copy: '按预约时段入馆并带好身份证；八一起义纪念馆、省美术馆按当前路线只拍外观，不安排进馆。',
+    state: '已预约',
+  },
+  {
+    index: '04',
     title: '南昌 → 景德镇 → 深圳',
     kicker: '1 月 3 日 · 待购票',
     copy: '07:08 南昌东 → 07:50 景德镇北；18:39 景德镇北 → 22:54 深圳北。两段票 12 月 20 日开售。',
     state: '12.20 开售',
   },
   {
-    index: '04',
+    index: '05',
     title: '行李寄存与早班车',
     kicker: '出发前确认',
     copy: '确认景德镇寄存点营业时间，并提前预约南昌酒店到南昌东的清晨用车。',
@@ -51,13 +58,13 @@ const priorityLabels = {
       <span class="prep-seal">备</span>
     </header>
 
-    <p class="prep-intro">去程和南昌酒店已经确认；改签、景德镇车票与行李寄存继续逐项处理，不把未购票的支出提前算掉。</p>
+    <p class="prep-intro">去程、南昌酒店和省博预约已经确认；继续处理改签、景德镇车票与行李寄存，不把未购票的支出提前算掉。</p>
 
     <PorcelainPanel class="prep-lead" tone="tinted">
       <span class="lead-mark" aria-hidden="true">茶</span>
       <div>
-        <strong>已锁定：去程车票 + 南昌 2 晚酒店</strong>
-        <p>当前已确认支出 ¥1,242；接下来盯改签结果，并在 12 月 20 日开售后购买景德镇两段票。</p>
+        <strong>已锁定：去程车票 + 南昌 2 晚酒店 + 省博预约</strong>
+        <p>当前已确认支出 ¥1,242；省博已约 1 月 1 日下午场。接下来盯改签结果，并在 12 月 20 日开售后购买景德镇两段票。</p>
       </div>
     </PorcelainPanel>
 

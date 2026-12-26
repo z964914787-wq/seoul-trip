@@ -16,7 +16,6 @@ export interface ItineraryDay {
   kicker: string
   title: string
   note: string
-  state: string
   tone: 'arrival' | 'focus' | 'transfer' | 'return'
   stops?: ItineraryStop[]
 }
@@ -25,8 +24,21 @@ export interface PhotoSpot {
   name: string
   shot: string
   lens: string
-  access: string
-  status: 'ready' | 'verify'
+}
+
+export interface FoodImage {
+  src: string
+  label: string
+  kind: '门头' | '菜单' | '招牌菜' | '点单参考'
+  alt: string
+}
+
+export interface FoodPlace {
+  name: string
+  area: string
+  kind: string
+  note: string
+  images?: FoodImage[]
 }
 
 export interface ItineraryStop {
@@ -35,8 +47,8 @@ export interface ItineraryStop {
   name: string
   transport?: string
   note?: string
-  reservation?: string
   photoSpots: PhotoSpot[]
+  foodSpots?: FoodPlace[]
 }
 
 export interface TodoItem {
@@ -44,6 +56,61 @@ export interface TodoItem {
   priority: 'P0' | 'P1' | 'P2'
   title: string
   detail: string
+}
+
+const foodImage = (
+  file: string,
+  label: string,
+  kind: FoodImage['kind'],
+  alt: string,
+): FoodImage => ({
+  src: `${import.meta.env.BASE_URL}food/nanchang-2027/${file}`,
+  label,
+  kind,
+  alt,
+})
+
+const nanchangFoodImages = {
+  chunhong: [
+    foodImage('chunhong-menu.jpg', '早餐价目牌', '菜单', '春洪猪血店早餐价目牌'),
+    foodImage('chunhong-dish.jpg', '猪血汤', '招牌菜', '春洪猪血店的猪血汤'),
+  ],
+  youyuan: [
+    foodImage('youyuan-storefront.jpg', '夜间门头', '门头', '友缘厨房总店夜间门头'),
+    foodImage('youyuan-dish-01.jpg', '招牌鸡爪', '招牌菜', '友缘厨房招牌鸡爪'),
+    foodImage('youyuan-dish-02.jpg', '一桌家常菜', '招牌菜', '友缘厨房的一桌家常菜'),
+  ],
+  jiehui: [
+    foodImage('jiehui-storefront.jpg', '街边门头', '门头', '洁惠餐馆街边门头'),
+    foodImage('jiehui-menu-01.jpg', '菜单价目 1', '菜单', '洁惠餐馆菜单价目第一页'),
+    foodImage('jiehui-menu-02.jpg', '菜单价目 2', '菜单', '洁惠餐馆菜单价目第二页'),
+    foodImage('jiehui-dish.jpg', '家常小炒', '招牌菜', '洁惠餐馆的家常小炒'),
+  ],
+  wenwu: [
+    foodImage('wenwu-menu.jpg', '午市价目牌', '菜单', '文武酒家午市价目牌'),
+    foodImage('wenwu-dish.jpg', '家常赣菜', '招牌菜', '文武酒家的家常赣菜'),
+  ],
+  baiwei: [
+    foodImage('baiwei-dish.jpg', '南昌水煮', '招牌菜', '百味水煮的一碗南昌水煮'),
+  ],
+  laowu: [
+    foodImage('laowu-menu.jpg', '拌粉与汤价目', '菜单', '老五汤店拌粉和瓦罐汤价目牌'),
+    foodImage('laowu-dish.jpg', '拌粉与瓦罐汤', '招牌菜', '老五汤店的拌粉和瓦罐汤'),
+  ],
+  raopinfa: [
+    foodImage('raopinfa-dish.jpg', '辣味烧菜', '招牌菜', '饶品富牛魔王的辣味烧菜'),
+    foodImage(
+      'raopinfa-receipt-reference.jpg',
+      '广场东路店小票 · 仅作参考',
+      '点单参考',
+      '饶品富牛魔王广场东路店点单小票参考',
+    ),
+  ],
+  ganliji: [
+    foodImage('ganliji-storefront.jpg', '街边门头', '门头', '赣李记李师傅家乡菜馆门头'),
+    foodImage('ganliji-menu.jpg', '黑板菜单', '菜单', '赣李记李师傅家乡菜馆黑板菜单'),
+    foodImage('ganliji-dish.jpg', '一桌家常菜', '招牌菜', '赣李记李师傅家乡菜馆的一桌家常菜'),
+  ],
 }
 
 export const outboundTrain = {
@@ -107,181 +174,389 @@ export const jiangxiRouteStops: RouteStop[] = [
 export const jiangxiItineraryDays: ItineraryDay[] = [
   {
     date: '01.01',
-    weekday: 'FRI',
-    kicker: '南昌 · 第一天',
-    title: '深圳北 → 南昌东',
-    note:
-      '08:35 从深圳北出发，12:15 到南昌东；先到酒店放行李，再挑一个主区域慢逛。当前去程已出票，06:55 的 ¥390 车次只是改签候补目标。',
-    state: '已出票 · 酒店 2 晚已订',
+    weekday: '周五',
+    kicker: '南昌',
+    title: '从深圳到南昌',
+    note: '到达后先放行李；午餐和晚餐都以蛤蟆街（豫章后街）为锚点，下午去省博和赣江边拍机位。',
     tone: 'arrival',
-  },
-  {
-    date: '01.02',
-    weekday: 'SAT',
-    kicker: '南昌 · 第二天',
-    title: '滕王阁 → 万寿宫 → 八一广场',
-    note:
-      '把南昌最出片的机位串成一条步行 + 短途打车路线：上午滕王阁和万寿宫，下午八一起义纪念馆、江西省美术馆到八一广场。珠宝街只顺路停留，不为了打卡把节奏赶乱。',
-    state: '路线已排 · 3 项预约/进入待确认',
-    tone: 'focus',
     stops: [
       {
-        time: '08:15',
-        duration: '约 30 分钟',
-        name: '酒店出发 · 去滕王阁北园',
-        transport: '酒店 → 滕王阁北园 · 建议打车，约 20—30 分钟',
-        note: '先吃早餐再出发。到北园后从园林一侧往主楼走，给第一站留出完整拍照时间。',
+        time: '12:15',
+        duration: '约 45 分钟',
+        name: '抵达南昌东 · 去酒店',
+        transport: '地铁或打车前往青山湖万达',
+        note: '先办理入住；房间还没准备好就先寄存行李。',
         photoSpots: [],
       },
       {
-        time: '08:45',
-        duration: '约 1 小时 15 分',
-        name: '滕王阁北园',
-        note: '免费园林视角先拍一组；如果当天人多，人物照优先拍近景，楼阁全景留到 7F 露台补。',
-        photoSpots: [
+        time: '13:00',
+        duration: '约 50 分钟',
+        name: '酒店安顿 · 午餐机动',
+        transport: '首选蛤蟆街；太饿就先在酒店附近吃',
+        note: '午餐锚点放在蛤蟆街（豫章后街）。如果到站后太饿，就在酒店附近先垫一口，不为赶路硬撑。',
+        photoSpots: [],
+        foodSpots: [
           {
-            name: '北园 · 楼阁与园林全景',
-            shot: '在园内用滕王阁做主体，借前景园林和屋檐形成层次；先拍完整楼阁，再走近拍人物与飞檐。',
-            lens: '1× / 2×',
-            access: '免费机位',
-            status: 'ready',
+            name: '友缘厨房（总店）',
+            area: '叠山路巷内',
+            kind: '赣菜 / 正餐',
+            note: '蛤蟆街、大士院老城片区的正餐候选，适合两个人坐下来吃一顿。',
+            images: nanchangFoodImages.youyuan,
+          },
+          {
+            name: '洁惠餐馆（裘家厂住宅区店）',
+            area: '裘家厂 / 东万宜巷',
+            kind: '家常赣菜 / 正餐',
+            note: '老牌家常赣菜，和蛤蟆街同属老城片区；按排队情况决定。',
+            images: nanchangFoodImages.jiehui,
+          },
+          {
+            name: '细英水酒店（大士院住宅店）',
+            area: '大士院住宅区',
+            kind: '自酿水酒 / 小菜',
+            note: '更适合饭后浅尝，不建议空腹当正餐主选；度数未知，少量喝。',
           },
         ],
       },
       {
-        time: '10:00',
-        duration: '约 25 分钟',
-        name: '希江悦酒店 7F 露台',
-        note: '从滕王阁对面街区找入口，坐电梯到 7 楼露台。机位很好，但非住客是否可进入没有明确答复，出发前先电话确认。',
-        reservation: '进入条件待确认：酒店全名、榕门路门牌及非住客上楼规则，出发前电话复核。',
-        photoSpots: [
-          {
-            name: '7F 露台 · 红灯笼与赣江',
-            shot: '站在露台正对滕王阁，人物放在左前景，楼阁居中偏左；手机切到约 5×，让红灯笼、赣江和城市天际线一起入画。',
-            lens: '约 5×',
-            access: '非住客能否上楼待确认',
-            status: 'verify',
-          },
-        ],
-      },
-      {
-        time: '10:40',
-        duration: '约 1 小时 20 分',
-        name: '万寿宫历史文化街区',
-        transport: '滕王阁 → 万寿宫 · 打车约 10 分钟',
-        note: '先拍两个固定机位，再看现场有没有拓“福”体验。活动不是每天都有，遇到再玩，不把它当成必须完成的任务。',
-        photoSpots: [
-          {
-            name: '蓝底花艺“南昌”墙',
-            shot: '横构图，人物站在字样右侧，画面下方保留完整 NANCHANG；让花艺和街巷一起入镜。',
-            lens: '1×',
-            access: '免费 · 街区内机位',
-            status: 'ready',
-          },
-          {
-            name: '南昌方言拼贴墙',
-            shot: '正对墙面拍半身或合照，让红色“南昌”落在画面中心；方言字样尽量保留在人物两侧。',
-            lens: '1×',
-            access: '免费 · 街区内机位',
-            status: 'ready',
-          },
-        ],
-      },
-      {
-        time: '12:00',
-        duration: '顺路约 35 分钟',
-        name: '珠宝街',
-        note: '从万寿宫出来顺路看一眼即可。入口拱门适合街拍，里面的小吃按排队情况随缘买，不建议专程绕路。',
-        photoSpots: [
-          {
-            name: '珠宝街入口拱门',
-            shot: '从街口对拍“珠宝街 / 市井”拱门，等人物走进画面再按快门；再补一张有摊位和行人的街景。',
-            lens: '1×',
-            access: '顺路 5 分钟 · 不必专程',
-            status: 'ready',
-          },
-        ],
-      },
-      {
-        time: '12:35',
-        duration: '约 55 分钟',
-        name: '午餐机动',
-        note: '优先在万寿宫或下一站八一起义纪念馆附近解决，不把餐厅锁死；按排队和当天体感临时选。',
+        time: '13:50',
+        duration: '约 40 分钟',
+        name: '池漾甜汤',
+        transport: '酒店 → 最近门店',
+        note: '只有顺路才去；午餐吃太饱或排队太久，就直接去省博。',
         photoSpots: [],
       },
       {
-        time: '13:30',
-        duration: '约 1 小时 30 分',
-        name: '八一起义纪念馆',
-        note: '元旦假期人流量会明显增加，入口馆名墙拍照要等空档；馆内参观以当天开放范围和预约时段为准。',
-        reservation: '需提前预约，并复核 1 月 2 日元旦开放时间、停止入馆时间和身份证要求。',
-        photoSpots: [
-          {
-            name: '纪念馆入口 · 红色馆名墙',
-            shot: '让红色馆名完整露出，人物站左侧留白；排队人多时用 2× 压缩画面，避开杂乱前景。',
-            lens: '1× / 2×',
-            access: '需预约 · 开放时间待复核',
-            status: 'verify',
-          },
-        ],
+        time: '14:40',
+        duration: '约 1 小时 40 分',
+        name: '江西省博物馆',
+        transport: '建议打车，预留安检时间',
+        note: '已预约 1 月 1 日下午场；先看 3F 的 5-6 号厅，再去 4F 10 号厅看追梦，最后逛 1F 文创。',
+        photoSpots: [],
       },
       {
-        time: '15:15',
-        duration: '约 1 小时',
-        name: '江西省美术馆',
-        transport: '八一起义纪念馆 → 江西省美术馆 · 打车或地铁，约 15—20 分钟',
-        note: '即使来不及进馆，也保留外立面和台阶拍照。若展览和预约都合适，再安排进馆看展。',
-        reservation: '复核元旦开放、预约方式和最后一轮入馆时间；不进馆也保留外观机位。',
+        time: '16:30',
+        duration: '约 45 分钟',
+        name: '南昌之星摩天轮广场',
+        transport: '省博 → 摩天轮广场，建议打车',
+        note: '拍摩天轮外观和两人合照，不把排队乘坐列入必做。',
         photoSpots: [
           {
-            name: '美术馆外立面 · 台阶引导线',
-            shot: '从八一广场地铁 3 号口或广场侧拍完整立面，借台阶做引导线；人物站在台阶中轴附近拍一张竖构图。',
-            lens: '1× / 0.5×',
-            access: '外观免费 · 入馆预约待确认',
-            status: 'verify',
-          },
-        ],
-      },
-      {
-        time: '16:20',
-        duration: '约 1 小时',
-        name: '八一广场 · 八一起义纪念塔',
-        note: '把傍晚最好的光线留给广场。先拍大台阶和纪念塔，再回望美术馆，最后视体力决定是否等亮灯。',
-        photoSpots: [
-          {
-            name: '纪念塔大台阶 · 仰拍',
-            shot: '从台阶底部仰拍纪念塔，人物走到台阶中段时再按快门；手机稍微压低机位，竖构图更有纪念感。',
-            lens: '1× / 0.5×',
-            access: '免费 · 广场机位',
-            status: 'ready',
-          },
-          {
-            name: '广场回望 · 美术馆同框',
-            shot: '从纪念塔或广场一侧回望美术馆，把城市楼群一起带入；下午侧光时建筑轮廓更清楚。',
-            lens: '1× / 2×',
-            access: '免费 · 广场机位',
-            status: 'ready',
+            name: '摩天轮广场 · 无遮挡合照',
+            shot: '用 0.5× 或 1× 收进完整摩天轮，人物放在画面下三分之一。',
+            lens: '0.5× / 1×',
           },
         ],
       },
       {
         time: '17:20',
-        duration: '晚上机动',
-        name: '晚餐 · 返回酒店',
-        note: '不再追加景点。根据当天步数决定在广场附近吃饭还是回青山湖区，给第二天 07:08 的早班车留足睡眠。',
+        duration: '约 40 分钟',
+        name: '南昌西站旁 · 青花瓷建筑',
+        transport: '摩天轮广场 → 国博站附近，建议打车',
+        note: '拍蓝白纹样和建筑弧面，不安排进馆。',
+        photoSpots: [
+          {
+            name: '青花瓷建筑 · 蓝白纹样',
+            shot: '近拍人物与墙面纹样，再退远带到完整弧面；浅色衣服更显干净。',
+            lens: '0.5× / 1×',
+          },
+        ],
+      },
+      {
+        time: '18:10',
+        duration: '约 30-40 分钟',
+        name: '国博站 → 蛤蟆街（豫章后街）',
+        transport: '地铁回老城，必要时打车',
+        note: '晚餐仍回蛤蟆街吃，不把晚饭留在酒店附近。',
         photoSpots: [],
+      },
+      {
+        time: '19:00',
+        duration: '约 1 小时 30 分',
+        name: '蛤蟆街 · 晚餐',
+        transport: '豫章后街周边步行',
+        note: '按排队和饥饿程度选一家正餐；细英水酒店只作为饭后浅尝，吃完回酒店。',
+        photoSpots: [],
+        foodSpots: [
+          {
+            name: '友缘厨房（总店）',
+            area: '叠山路巷内',
+            kind: '赣菜 / 正餐',
+            note: '适合这一餐坐下来吃家常菜；从蛤蟆街片区步行或短打车。',
+            images: nanchangFoodImages.youyuan,
+          },
+          {
+            name: '洁惠餐馆（裘家厂住宅区店）',
+            area: '裘家厂 / 东万宜巷',
+            kind: '家常赣菜 / 正餐',
+            note: '老牌家常赣菜，适合晚餐正餐；先看排队，不硬等。',
+            images: nanchangFoodImages.jiehui,
+          },
+          {
+            name: '细英水酒店（大士院住宅店）',
+            area: '大士院住宅区',
+            kind: '自酿水酒 / 小菜',
+            note: '饭后想体验老南昌市井气再来，少量浅尝，不作为正餐。',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    date: '01.02',
+    weekday: '周六',
+    kicker: '南昌',
+    title: '滕王阁与老城',
+    note: '早上先去大士院吃早餐，白天从滕王阁走到八一广场，午餐放在珠宝街，晚上去羊子街收尾。',
+    tone: 'focus',
+    stops: [
+      {
+        time: '07:20',
+        duration: '约 25 分钟',
+        name: '酒店出发 · 去大士院',
+        transport: '建议打车，约 20-30 分钟',
+        note: '早餐放在大士院，吃饱后再去滕王阁，不先在酒店附近解决。',
+        photoSpots: [],
+      },
+      {
+        time: '07:55',
+        duration: '约 45 分钟',
+        name: '大士院美食街区 · 早餐',
+        transport: '吃完步行或短打车去滕王阁北园',
+        note: '大士院只安排早餐；主选春洪猪血店，不再把午晚餐或水酒塞进这一顿。',
+        photoSpots: [],
+        foodSpots: [
+          {
+            name: '春洪猪血店',
+            area: '包家巷',
+            kind: '猪血粉 / 早餐',
+            note: '大士院早餐主选，来一碗热汤粉；当天营业时间要再确认。',
+            images: nanchangFoodImages.chunhong,
+          },
+        ],
+      },
+      {
+        time: '08:50',
+        duration: '约 1 小时 15 分',
+        name: '滕王阁北园',
+        note: '先拍园林视角，再往主楼走。',
+        photoSpots: [
+          {
+            name: '北园 · 楼阁与园林全景',
+            shot: '借园林和屋檐做前景，先拍完整楼阁，再走近拍人物与飞檐。',
+            lens: '1× / 2×',
+          },
+        ],
+      },
+      {
+        time: '10:15',
+        duration: '约 25 分钟',
+        name: '希江悦酒店 7F 露台',
+        note: '从对面街区坐电梯上 7 楼，现场以酒店规定为准。',
+        photoSpots: [
+          {
+            name: '7F 露台 · 红灯笼与赣江',
+            shot: '人物放左前景，楼阁居中偏左，用约 5× 把红灯笼、赣江和城市天际线一起入画。',
+            lens: '约 5×',
+          },
+        ],
+      },
+      {
+        time: '10:50',
+        duration: '约 1 小时 20 分',
+        name: '万寿宫历史文化街区',
+        transport: '滕王阁 → 万寿宫，打车约 10 分钟',
+        note: '先拍南昌墙，再看街区里有没有拓福活动。',
+        photoSpots: [
+          {
+            name: '蓝底花艺南昌墙',
+            shot: '横构图，人物站右侧，画面下方保留完整 NANCHANG。',
+            lens: '1×',
+          },
+          {
+            name: '南昌方言拼贴墙',
+            shot: '正对墙面拍半身或合照，让红色南昌落在画面中心。',
+            lens: '1×',
+          },
+        ],
+      },
+      {
+        time: '12:15',
+        duration: '顺路约 35 分钟',
+        name: '珠宝街',
+        note: '从万寿宫顺路看一眼，不专程绕路；这里也接午餐。',
+        photoSpots: [
+          {
+            name: '珠宝街入口拱门',
+            shot: '从街口对拍拱门，等人物走进画面再按快门。',
+            lens: '1×',
+          },
+        ],
+      },
+      {
+        time: '12:50',
+        duration: '约 55 分钟',
+        name: '珠宝街周边 · 午餐',
+        transport: '万寿宫步行可达；不再为餐厅跨区',
+        note: '这一餐就在珠宝街、万寿宫和八一馆周边解决，按排队情况选一家。',
+        photoSpots: [],
+        foodSpots: [
+          {
+            name: '文武酒家（付家坡小区店）',
+            area: '八一馆地铁站附近',
+            kind: '家常赣菜 / 正餐',
+            note: '适合坐下来吃正餐，饭后直接去八一起义纪念馆。',
+            images: nanchangFoodImages.wenwu,
+          },
+          {
+            name: '百味水煮',
+            area: '东上谕亭街',
+            kind: '南昌水煮 / 小吃',
+            note: '适合两人分食一份再继续走，不要把它当普通麻辣烫。',
+            images: nanchangFoodImages.baiwei,
+          },
+          {
+            name: '老五汤店（广润门住宅小区店）',
+            area: '孺子路 / 船山路',
+            kind: '拌粉 / 瓦罐汤',
+            note: '轻量午餐首选，注意核对你给的是广润门店。',
+            images: nanchangFoodImages.laowu,
+          },
+          {
+            name: '饶品富牛魔王辣味烧菜馆（船山路总店）',
+            area: '船山路',
+            kind: '辣味烧菜 / 正餐',
+            note: '鸡爪夯是重点；口味偏重，适合不赶时间的一顿。',
+            images: nanchangFoodImages.raopinfa,
+          },
+          {
+            name: '下午1点半',
+            area: '船山路 387 号',
+            kind: '肉饼 / 下午加餐',
+            note: '适合午餐后顺路加餐，不把它当正餐。',
+          },
+          {
+            name: '直冲巷无矾油条店',
+            area: '广润门',
+            kind: '油条 / 早餐',
+            note: '本质是早餐店，午饭时段是否营业必须再查。',
+          },
+          {
+            name: '直属昌大南号（八一馆总店）',
+            area: '胜利路步行街 / 铁街',
+            kind: '江西特产 / 伴手礼',
+            note: '午饭后去八一馆前可顺路看看手撕酱鸭等特产，不是正餐。',
+          },
+        ],
+      },
+      {
+        time: '13:50',
+        duration: '约 1 小时 30 分',
+        name: '八一起义纪念馆',
+        note: '重点拍入口红色馆名墙；这一轮只看外观，不安排进馆。',
+        photoSpots: [
+          {
+            name: '纪念馆入口 · 红色馆名墙',
+            shot: '让馆名完整露出，人物站左侧留白；人多时用 2× 避开杂乱前景。',
+            lens: '1× / 2×',
+          },
+        ],
+      },
+      {
+        time: '15:30',
+        duration: '约 1 小时',
+        name: '江西省美术馆',
+        transport: '打车或地铁，约 15-20 分钟',
+        note: '保留外立面和台阶拍照，这一轮不安排进馆。',
+        photoSpots: [
+          {
+            name: '美术馆外立面 · 台阶引导线',
+            shot: '从广场侧拍完整立面，借台阶做引导线，人物站在中轴附近。',
+            lens: '0.5× / 1×',
+          },
+        ],
+      },
+      {
+        time: '16:35',
+        duration: '约 1 小时',
+        name: '八一广场 · 八一起义纪念塔',
+        note: '把傍晚光线留给广场，视体力决定是否等亮灯。',
+        photoSpots: [
+          {
+            name: '纪念塔大台阶 · 仰拍',
+            shot: '从台阶底部仰拍，人物走到中段时按快门，竖构图更有纪念感。',
+            lens: '0.5× / 1×',
+          },
+          {
+            name: '广场回望 · 美术馆同框',
+            shot: '从纪念塔一侧回望美术馆，把城市楼群一起带入。',
+            lens: '1× / 2×',
+          },
+        ],
+      },
+      {
+        time: '17:40',
+        duration: '约 1 小时 30 分',
+        name: '羊子街 · 晚餐收尾',
+        transport: '八一广场步行或短打车前往',
+        note: '吃完直接回青山湖区休息，不再追加景点，为第二天早班车留睡眠。',
+        photoSpots: [],
+        foodSpots: [
+          {
+            name: '赣李记李师傅家乡菜馆',
+            area: '金盘路',
+            kind: '赣菜 / 土菜',
+            note: '离八一广场和羊子街片区近，适合作为晚餐正餐。',
+            images: nanchangFoodImages.ganliji,
+          },
+        ],
       },
     ],
   },
   {
     date: '01.03',
-    weekday: 'SUN',
-    kicker: '景德镇 · 返程',
-    title: '早去景德镇，晚上回深圳',
-    note:
-      '07:08 从南昌东坐高铁到景德镇北，寄存行李后游玩一天；18:39 从景德镇北返深，22:54 到深圳北。两段车票 12 月 20 日开售。',
-    state: '待购票 · 12.20 开售',
+    weekday: '周日',
+    kicker: '景德镇',
+    title: '景德镇一日，晚上返深',
+    note: '早班车去景德镇，寄存行李后轻装游玩；傍晚回站取行李，晚上直接回深圳。',
     tone: 'return',
+    stops: [
+      {
+        time: '07:08',
+        duration: '42 分钟',
+        name: '南昌东 → 景德镇北',
+        note: '07:50 到站，先在车站寄存行李。',
+        photoSpots: [],
+      },
+      {
+        time: '08:10',
+        duration: '约 20 分钟',
+        name: '寄存行李 · 轻装出发',
+        note: '按当天天气，从陶溪川、御窑博物馆、雕塑瓷厂里选一条线。',
+        photoSpots: [],
+      },
+      {
+        time: '08:30',
+        duration: '约 8 小时',
+        name: '景德镇一日',
+        note: '以瓷器和街区为主，控制移动范围，下午预留回站时间。',
+        photoSpots: [],
+      },
+      {
+        time: '17:50',
+        duration: '约 40 分钟',
+        name: '回景德镇北 · 取行李',
+        note: '返程前留足取件、安检和进站时间。',
+        photoSpots: [],
+      },
+      {
+        time: '18:39',
+        duration: '4 小时 15 分',
+        name: '景德镇北 → 深圳北',
+        note: '22:54 抵达深圳北。',
+        photoSpots: [],
+      },
+    ],
   },
 ]
 
@@ -332,18 +607,25 @@ export const jiangxiTodos: TodoItem[] = [
       '1 月 3 日 07:08 发车，提前确认酒店到南昌东的清晨用车时间，尽量预约网约车，避免临时打不到车。',
   },
   {
-    id: 'nanchang-plan',
-    priority: 'P1',
-    title: '1 月 2 日场馆预约',
+    id: 'museum-entry',
+    priority: 'P2',
+    title: '江西省博物馆入馆',
     detail:
-      '确认八一起义纪念馆、江西省美术馆在元旦假期的开放时间、预约入口、停止入馆时间和身份证要求；时间冲突时优先保留外观机位。',
+      '1 月 1 日下午场已预约；出发前补记具体时段，带好身份证，并按预约时间提前到馆。',
   },
   {
     id: 'nanchang-photo-access',
     priority: 'P1',
     title: '滕王阁 7F 机位进入条件',
     detail:
-      '核实“希江悦酒店（南昌滕王阁店）”全名和榕门路门牌，电话确认非住客能否乘电梯上 7 楼露台；若不能进入，改用滕王阁北园机位。',
+      '核实希江悦酒店全名、门牌和非住客上楼规则；不能进入时改用滕王阁北园机位。',
+  },
+  {
+    id: 'nanchang-day1',
+    priority: 'P1',
+    title: '南昌第一天地点核实',
+    detail:
+      '确认池漾甜汤最近门店和营业时间、摩天轮广场入口、青花瓷建筑官方名称与开放范围，以及国博站到建筑的步行路线。',
   },
   {
     id: 'jingdezhen-plan',
