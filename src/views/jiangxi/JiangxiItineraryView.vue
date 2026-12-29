@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DailyRouteMap from '../../components/jiangxi/DailyRouteMap.vue'
 import { jiangxiItineraryDays } from '../../data/jiangxi'
-import { amapModeLabels, amapNavigationUrl } from '../../utils/amap'
+import { amapModeLabels, amapNavigationUrl, handleAmapNavigationClick } from '../../utils/amap'
 
 const daySummaries: Record<string, string> = {
   '01.01': '省博 · 摩天轮 · 蛤蟆街晚餐',
@@ -111,9 +111,10 @@ const daySummaries: Record<string, string> = {
                       v-if="stop.map"
                       :href="amapNavigationUrl(stop.map)"
                       class="amap-route-link"
+                      @click="handleAmapNavigationClick($event, stop.map)"
                       target="_blank"
                       rel="noopener noreferrer"
-                      :aria-label="`从当前位置${amapModeLabels[stop.map.mode ?? 'walk']}前往${stop.map.label}`"
+                      :aria-label="`从当前位置${amapModeLabels[stop.map.mode ?? 'bus']}前往${stop.map.label}`"
                     >
                       <svg class="amap-route-icon" viewBox="0 0 16 16" aria-hidden="true">
                         <path d="M3.1 12.6c1.2-5.7 4.5-8.1 9.7-9.2" />

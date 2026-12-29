@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ItineraryStop } from '../../data/jiangxi'
-import { amapModeLabels, amapNavigationUrl } from '../../utils/amap'
+import { amapModeLabels, amapNavigationUrl, handleAmapNavigationClick } from '../../utils/amap'
 
 const props = defineProps<{
   stops: ItineraryStop[]
@@ -60,11 +60,12 @@ const routePath = computed(() =>
         :key="`${point.time}-${point.name}`"
         :href="amapNavigationUrl(point)"
         class="map-stop"
+        @click="handleAmapNavigationClick($event, point)"
         :class="[point.index % 2 === 0 ? 'label-below' : 'label-above', { 'is-edge': point.index === 0 || point.index === routePoints.length - 1 }]"
         :style="{ left: `${(point.position.x / 360) * 100}%`, top: `${point.position.y}px` }"
         target="_blank"
         rel="noopener noreferrer"
-        :aria-label="`从当前位置${amapModeLabels[point.mode ?? 'walk']}前往${point.label}`"
+        :aria-label="`从当前位置${amapModeLabels[point.mode ?? 'bus']}前往${point.label}`"
       >
         <span class="map-pin">{{ point.index + 1 }}</span>
         <span class="map-label">{{ point.shortLabel ?? point.name }}</span>
