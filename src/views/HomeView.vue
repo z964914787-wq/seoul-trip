@@ -101,7 +101,7 @@ function openTrip(trip: Trip) {
 
       <div class="home-note">
         <span class="note-line" aria-hidden="true" />
-        <p>去程和南昌酒店已经落定，接下来只等改签结果与景德镇段开售。</p>
+        <p>去程、南昌酒店、景德镇车票和行李寄存已经落定，接下来重点盯返程补票续乘。</p>
       </div>
     </div>
   </div>

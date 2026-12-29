@@ -94,7 +94,7 @@ export const jiangxiTripDays: JiangxiTripDay[] = [
   { id: '2027-01-03', date: '01.03', label: '01.03', caption: '景德镇 · 返程' },
 ]
 
-// 只放已经确认发生的支出。1 月 3 日两段车票未开售，不提前计入已花费。
+// 只放已经确认发生的支出。返程补票差额和行李寄存现场费用暂不提前计入。
 export const baselineExpenses: ExpenseRecord[] = [
   {
     id: 'baseline-outbound-2027-01-01',
@@ -114,6 +114,26 @@ export const baselineExpenses: ExpenseRecord[] = [
     title: '如家派柏·云酒店 2 晚（已订）',
     tripDate: '2027-01-01',
     createdAt: '2026-12-18T00:00:01.000Z',
+    source: 'baseline',
+  },
+  {
+    id: 'baseline-nanchang-jingdezhen-2027-01-03',
+    tripId: 'jiangxi-2027',
+    category: 'transport',
+    amountCents: 10400,
+    title: '南昌东 → 景德镇北 二等座 2 人（07:08 已购）',
+    tripDate: '2027-01-03',
+    createdAt: '2026-12-29T00:00:00.000Z',
+    source: 'baseline',
+  },
+  {
+    id: 'baseline-jingdezhen-poyang-2027-01-03',
+    tripId: 'jiangxi-2027',
+    category: 'transport',
+    amountCents: 7400,
+    title: '景德镇北 → 鄱阳 二等座 2 人（18:56 已购，续乘补票另计）',
+    tripDate: '2027-01-03',
+    createdAt: '2026-12-29T00:00:01.000Z',
     source: 'baseline',
   },
 ]

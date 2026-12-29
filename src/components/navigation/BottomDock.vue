@@ -124,7 +124,7 @@ const items: { id: DockTab; label: string }[] = [
 }
 
 .dock-label {
-  font-size: 0.61rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
 }

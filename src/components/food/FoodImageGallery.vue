@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
   position: absolute;
   z-index: 1;
   color: #fff;
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
 
 .food-viewer-head span {
   color: rgba(219, 229, 223, 0.68);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -373,7 +373,7 @@ onBeforeUnmount(() => {
 
 .food-viewer-caption small {
   color: rgba(219, 229, 223, 0.55);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
 }
 
 .viewer-enter-active,

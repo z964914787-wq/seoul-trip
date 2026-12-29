@@ -68,29 +68,6 @@ const dailyGroups = computed(() => {
     .filter((day) => day.records.length > 0)
 })
 
-const donutStyle = computed(() => {
-  if (totalCents.value === 0) {
-    return { background: 'conic-gradient(#dfe3df 0 100%)' }
-  }
-
-  let cursor = 0
-  const segments = categoryRows.value.map((category) => {
-    const start = cursor
-    const end = start + category.percent
-    cursor = end
-    return `${category.color} ${start}% ${end}%`
-  })
-
-  return { background: `conic-gradient(${segments.join(', ')})` }
-})
-
-const chartLabel = computed(() => {
-  if (categoryRows.value.length === 0) return '暂无消费分类数据'
-  return `消费分类占比：${categoryRows.value
-    .map((category) => `${category.label}${Math.round(category.percent)}%`)
-    .join('，')}`
-})
-
 const selectedCategory = computed(() => getExpenseCategory(form.category))
 
 function openForm(category: ExpenseCategoryId = 'transport') {
@@ -223,9 +200,8 @@ onBeforeUnmount(() => {
   <section class="expenses-view space-view" aria-labelledby="expenses-title">
     <header class="expenses-heading">
       <div>
-        <p class="eyebrow">Travel ledger</p>
         <h1 id="expenses-title" class="jiangxi-serif">旅费簿</h1>
-        <p>买过的、吃过的、临时花掉的，记在这里就会自动汇总。</p>
+        <p>已经花的和临时消费，一眼看清。</p>
       </div>
       <button type="button" class="add-expense-button" @click="openForm()">
         <span aria-hidden="true">＋</span>
@@ -234,36 +210,12 @@ onBeforeUnmount(() => {
     </header>
 
     <section class="ledger-summary porcelain-crackle" aria-labelledby="summary-title">
-      <div class="summary-heading">
-        <div>
-          <span class="summary-kicker">本程累计</span>
+      <div class="summary-top">
+        <div class="summary-total">
+          <span>本程累计</span>
           <strong id="summary-title">{{ formatExpenseAmount(totalCents) }}</strong>
         </div>
         <span class="summary-count">{{ records.length }} 笔</span>
-      </div>
-
-      <div class="summary-chart">
-        <div class="donut" :style="donutStyle" role="img" :aria-label="chartLabel">
-          <div class="donut-center">
-            <strong>{{ records.length }}</strong>
-            <span>笔记录</span>
-          </div>
-        </div>
-
-        <ul v-if="categoryRows.length" class="donut-legend" aria-label="消费分类图例">
-          <li v-for="category in categoryRows.slice(0, 4)" :key="category.id">
-            <i :style="{ backgroundColor: category.color }" aria-hidden="true" />
-            <span>{{ category.label }}</span>
-            <strong>{{ Math.round(category.percent) }}%</strong>
-          </li>
-          <li v-if="categoryRows.length > 4" class="legend-more">
-            另有 {{ categoryRows.length - 4 }} 类
-          </li>
-        </ul>
-        <div v-else class="legend-empty">
-          <strong>分类会在这里展开</strong>
-          <p>固定账和手机新增会一起汇总。</p>
-        </div>
       </div>
 
       <div class="summary-stats">
@@ -272,34 +224,24 @@ onBeforeUnmount(() => {
           <strong>{{ formatExpenseAmount(averageCents) }}</strong>
         </div>
         <div>
-          <span>当前记录</span>
-          <strong>固定账 + 本机新增</strong>
+          <span>记录范围</span>
+          <strong>固定账 + 手机新增</strong>
         </div>
       </div>
-    </section>
 
-    <section v-if="categoryRows.length" class="category-section" aria-labelledby="category-title">
-      <header class="section-heading">
-        <div>
-          <p class="eyebrow">By category</p>
-          <h2 id="category-title" class="jiangxi-serif">花在哪里</h2>
-        </div>
-        <span>实时占比</span>
-      </header>
-
-      <div class="category-list">
-        <article v-for="category in categoryRows" :key="category.id" class="category-row">
-          <div class="category-row__top">
+      <div v-if="categoryRows.length" class="summary-categories" aria-label="消费分类占比">
+        <article v-for="category in categoryRows" :key="category.id" class="summary-category">
+          <div class="category-line">
             <span class="category-mark" :style="{ color: category.color, backgroundColor: category.softColor }">
               {{ category.mark }}
             </span>
             <strong>{{ category.label }}</strong>
             <span>{{ formatExpenseAmount(category.amountCents) }}</span>
-            <small>{{ Math.round(category.percent) }}%</small>
           </div>
           <div class="category-track" aria-hidden="true">
             <i :style="{ width: `${category.percent}%`, backgroundColor: category.color }" />
           </div>
+          <p>{{ Math.round(category.percent) }}%</p>
         </article>
       </div>
     </section>
@@ -307,46 +249,42 @@ onBeforeUnmount(() => {
     <section class="records-section" aria-labelledby="records-title">
       <header class="section-heading">
         <div>
-          <p class="eyebrow">Records</p>
           <h2 id="records-title" class="jiangxi-serif">消费明细</h2>
+          <p>{{ records.length }} 笔记录</p>
         </div>
-        <div class="records-heading-actions">
-          <span>{{ records.length }} 笔</span>
-          <button
-            type="button"
-            class="copy-difference-button"
-            :class="{ 'is-success': copyState === 'success' }"
-            :disabled="differenceRecords.length === 0"
-            @click="copyDifferenceRecords"
-          >
-            {{ copyState === 'success' ? '已复制' : '复制差异数据' }}
-            <small v-if="differenceRecords.length">{{ differenceRecords.length }}</small>
-          </button>
-        </div>
+        <button
+          v-if="differenceRecords.length"
+          type="button"
+          class="copy-difference-button"
+          :class="{ 'is-success': copyState === 'success' }"
+          @click="copyDifferenceRecords"
+        >
+          {{ copyState === 'success' ? '已复制' : '同步新增' }}
+          <small>{{ differenceRecords.length }}</small>
+        </button>
       </header>
 
-      <div class="ledger-sync-note">
-        <span class="sync-dot" aria-hidden="true" />
-        <p>已出票去程和已订酒店是源码固定账；手机“记一笔”只存当前设备。复制差异后发给小助手，就能合并进下一版。</p>
-      </div>
-
-      <p v-if="copyFeedback" class="copy-feedback" :class="`copy-feedback--${copyState}`" role="status">
-        {{ copyFeedback }}
-      </p>
-      <textarea
-        v-if="copyFallbackText"
-        class="copy-fallback"
-        :value="copyFallbackText"
-        readonly
-        rows="8"
-        aria-label="待复制的差异消费数据"
-      />
+      <details class="sync-help">
+        <summary>这些账从哪里来？</summary>
+        <p>去程和酒店是项目里的固定账；手机“记一笔”只保存在当前设备。有新增时，复制后发给小助手即可合并。</p>
+        <p v-if="copyFeedback" class="copy-feedback" :class="`copy-feedback--${copyState}`" role="status">
+          {{ copyFeedback }}
+        </p>
+        <textarea
+          v-if="copyFallbackText"
+          class="copy-fallback"
+          :value="copyFallbackText"
+          readonly
+          rows="8"
+          aria-label="待复制的差异消费数据"
+        />
+      </details>
 
       <div v-if="dailyGroups.length === 0" class="empty-records">
         <span class="empty-seal" aria-hidden="true">账</span>
         <div>
           <strong>还没有消费记录</strong>
-          <p>固定账会随源码显示；点“记一笔”新增的手机记录会单独汇总并支持复制。</p>
+          <p>点“记一笔”后，新增记录会按日期列在这里。</p>
         </div>
       </div>
 
@@ -417,8 +355,8 @@ onBeforeUnmount(() => {
             <span class="sheet-handle" aria-hidden="true" />
             <header class="sheet-heading">
               <div>
-                <p class="eyebrow">New expense</p>
                 <h2 id="expense-form-title" class="jiangxi-serif">记一笔</h2>
+                <p>记下金额和用途就可以。</p>
               </div>
               <button type="button" class="sheet-close" aria-label="关闭记账面板" @click="closeForm">×</button>
             </header>
@@ -494,16 +432,16 @@ onBeforeUnmount(() => {
 <style scoped>
 .expenses-view {
   display: grid;
-  gap: 17px;
-  padding-bottom: 7px;
+  gap: 24px;
+  padding-bottom: 20px;
 }
 
 .expenses-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 13px;
-  padding: 6px 2px 0;
+  gap: 16px;
+  padding: 8px 2px 0;
 }
 
 .expenses-heading > div {
@@ -511,35 +449,36 @@ onBeforeUnmount(() => {
 }
 
 .expenses-heading h1 {
-  margin: 4px 0 7px;
-  font-size: 1.95rem;
+  margin: 0;
+  font-size: clamp(2.25rem, 11vw, 2.75rem);
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.06em;
+  line-height: 1.08;
 }
 
-.expenses-heading p:last-child {
-  max-width: 245px;
-  margin: 0;
+.expenses-heading p {
+  max-width: 260px;
+  margin: 10px 0 0;
   color: var(--ink-muted);
-  font-size: 0.61rem;
+  font-size: 1rem;
   line-height: 1.65;
 }
 
 .add-expense-button {
   display: inline-flex;
-  min-width: 88px;
-  min-height: 44px;
+  min-width: 96px;
+  min-height: 48px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 0 13px;
+  gap: 5px;
+  padding: 0 15px;
   border: 1px solid rgba(49, 93, 130, 0.17);
   border-radius: 999px;
   color: var(--cobalt-deep);
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 7px 18px rgba(49, 93, 130, 0.06);
-  font-size: 0.62rem;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 8px 20px rgba(49, 93, 130, 0.07);
+  font-size: 0.92rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -549,271 +488,210 @@ onBeforeUnmount(() => {
 }
 
 .add-expense-button span {
-  font-size: 0.95rem;
+  font-size: 1.15rem;
   font-weight: 400;
 }
 
 .ledger-summary {
-  overflow: hidden;
   display: grid;
-  gap: 18px;
-  padding: 18px 17px 14px;
+  gap: 20px;
+  overflow: hidden;
+  padding: 22px 19px;
   border: 1px solid rgba(49, 93, 130, 0.13);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 95% 2%, rgba(49, 93, 130, 0.11), transparent 11rem),
-    linear-gradient(145deg, rgba(251, 249, 244, 0.94), rgba(235, 235, 226, 0.9));
+    radial-gradient(circle at 95% 2%, rgba(49, 93, 130, 0.1), transparent 12rem),
+    linear-gradient(145deg, rgba(251, 249, 244, 0.96), rgba(235, 235, 226, 0.92));
   box-shadow:
-    inset 0 0 0 6px rgba(255, 255, 255, 0.28),
-    0 15px 32px rgba(49, 93, 130, 0.075);
+    inset 0 0 0 6px rgba(255, 255, 255, 0.24),
+    0 15px 32px rgba(49, 93, 130, 0.07);
 }
 
-.summary-heading {
+.summary-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
 
-.summary-heading > div {
+.summary-total {
   display: grid;
-  gap: 2px;
+  gap: 3px;
 }
 
-.summary-kicker {
-  color: var(--ink-faint);
-  font-size: 0.53rem;
+.summary-total > span {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
-.summary-heading strong {
+.summary-total strong {
   color: var(--cobalt-deep);
   font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 10.5vw, 2.8rem);
+  font-size: clamp(2.7rem, 14vw, 3.4rem);
   font-weight: 600;
-  letter-spacing: -0.065em;
-  line-height: 1.1;
+  letter-spacing: -0.07em;
+  line-height: 1.05;
 }
 
 .summary-count {
-  padding: 5px 9px;
+  padding: 7px 12px;
   border: 1px solid rgba(49, 93, 130, 0.12);
   border-radius: 999px;
   color: var(--cobalt);
-  background: rgba(255, 255, 255, 0.45);
-  font-size: 0.5rem;
+  background: rgba(255, 255, 255, 0.52);
+  font-size: 0.84rem;
   font-weight: 700;
-}
-
-.summary-chart {
-  display: grid;
-  min-width: 0;
-  align-items: center;
-  gap: 17px;
-  grid-template-columns: 116px minmax(0, 1fr);
-}
-
-.donut {
-  position: relative;
-  width: 116px;
-  height: 116px;
-  padding: 17px;
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
-    0 9px 22px rgba(49, 93, 130, 0.08);
-}
-
-.donut-center {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-content: center;
-  justify-items: center;
-  border-radius: 50%;
-  background: rgba(249, 247, 241, 0.96);
-  box-shadow: inset 0 0 0 1px rgba(49, 93, 130, 0.06);
-}
-
-.donut-center strong {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.donut-center span {
-  margin-top: 4px;
-  color: var(--ink-faint);
-  font-size: 0.46rem;
-  font-weight: 650;
-}
-
-.donut-legend {
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.donut-legend li {
-  display: grid;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
-  grid-template-columns: 7px minmax(0, 1fr) auto;
-}
-
-.donut-legend i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.donut-legend span {
-  overflow: hidden;
-  color: var(--ink-muted);
-  font-size: 0.56rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.donut-legend strong {
-  color: var(--ink);
-  font-size: 0.57rem;
-  font-weight: 750;
-}
-
-.donut-legend .legend-more {
-  display: block;
-  color: var(--ink-faint);
-  font-size: 0.5rem;
-}
-
-.legend-empty {
-  min-width: 0;
-}
-
-.legend-empty strong {
-  font-size: 0.64rem;
-  font-weight: 700;
-}
-
-.legend-empty p {
-  margin: 4px 0 0;
-  color: var(--ink-muted);
-  font-size: 0.54rem;
-  line-height: 1.6;
 }
 
 .summary-stats {
   display: grid;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid rgba(49, 93, 130, 0.09);
-  border-radius: 16px;
-  background: rgba(49, 93, 130, 0.08);
+  gap: 10px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .summary-stats > div {
   display: grid;
   min-width: 0;
-  gap: 2px;
-  padding: 10px 12px;
-  background: rgba(251, 249, 244, 0.72);
+  gap: 4px;
+  padding: 13px 14px;
+  border: 1px solid rgba(49, 93, 130, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .summary-stats span {
   color: var(--ink-faint);
-  font-size: 0.49rem;
+  font-size: 0.82rem;
   font-weight: 650;
 }
 
 .summary-stats strong {
   overflow: hidden;
-  font-size: 0.62rem;
+  font-size: 1rem;
   font-weight: 750;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.category-section,
+.summary-categories {
+  display: grid;
+  gap: 15px;
+  padding-top: 2px;
+}
+
+.summary-category {
+  display: grid;
+  gap: 7px;
+}
+
+.category-line {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.category-mark,
+.record-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 13px;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.category-line strong {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-line > span:last-child {
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.category-track {
+  overflow: hidden;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(49, 93, 130, 0.08);
+}
+
+.category-track i {
+  display: block;
+  min-width: 5px;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.summary-category > p {
+  margin: -2px 0 0 50px;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
 .records-section {
   display: grid;
-  gap: 9px;
+  gap: 13px;
 }
 
 .section-heading {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  padding: 2px 2px 0;
+  gap: 14px;
+  padding: 2px 3px 0;
 }
 
 .section-heading h2 {
-  margin: 3px 0 0;
-  font-size: 1.45rem;
+  margin: 0;
+  font-size: 1.8rem;
   font-weight: 600;
   letter-spacing: -0.045em;
+  line-height: 1.2;
 }
 
-.section-heading > span {
-  flex: 0 0 auto;
-  color: var(--ink-faint);
-  font-size: 0.51rem;
-  font-weight: 650;
-}
-
-.records-heading-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.records-heading-actions > span {
-  color: var(--ink-faint);
-  font-size: 0.51rem;
-  font-weight: 650;
+.section-heading p {
+  margin: 5px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
 }
 
 .copy-difference-button {
   display: inline-flex;
-  min-height: 31px;
+  min-height: 44px;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
-  padding: 0 9px;
+  gap: 7px;
+  padding: 0 13px;
   border: 1px solid rgba(49, 93, 130, 0.13);
   border-radius: 999px;
   color: var(--cobalt);
-  background: rgba(255, 255, 255, 0.5);
-  font-size: 0.48rem;
+  background: rgba(255, 255, 255, 0.58);
+  font-size: 0.86rem;
   font-weight: 750;
   cursor: pointer;
 }
 
 .copy-difference-button small {
   display: grid;
-  min-width: 15px;
-  height: 15px;
+  min-width: 20px;
+  height: 20px;
   place-items: center;
   border-radius: 50%;
   color: #f8f5ed;
   background: var(--cobalt);
-  font-size: 0.4rem;
-}
-
-.copy-difference-button:disabled {
-  color: var(--ink-faint);
-  background: rgba(32, 38, 34, 0.035);
-  cursor: default;
-  opacity: 0.7;
+  font-size: 0.8rem;
 }
 
 .copy-difference-button.is-success {
@@ -822,134 +700,81 @@ onBeforeUnmount(() => {
   background: rgba(126, 157, 150, 0.1);
 }
 
-.ledger-sync-note {
+.sync-help {
+  border: 1px solid rgba(49, 93, 130, 0.09);
+  border-radius: 17px;
+  background: rgba(251, 249, 244, 0.45);
+}
+
+.sync-help summary {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 9px 11px;
-  border: 1px dashed rgba(49, 93, 130, 0.12);
-  border-radius: 14px;
-  background: rgba(251, 249, 244, 0.42);
-}
-
-.sync-dot {
-  width: 5px;
-  height: 5px;
-  flex: 0 0 auto;
-  margin-top: 0.34rem;
-  border-radius: 50%;
-  background: var(--celadon);
-}
-
-.ledger-sync-note p {
-  margin: 0;
+  min-height: 46px;
+  align-items: center;
+  padding: 0 14px;
   color: var(--ink-muted);
-  font-size: 0.51rem;
-  line-height: 1.55;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sync-help summary::-webkit-details-marker {
+  display: none;
+}
+
+.sync-help summary::after {
+  content: '＋';
+  margin-left: auto;
+  color: var(--cobalt);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.sync-help[open] summary::after {
+  content: '−';
+}
+
+.sync-help > p {
+  margin: 0;
+  padding: 0 14px 14px;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
 }
 
 .copy-feedback {
-  margin: 0;
-  padding: 8px 10px;
+  margin: 0 14px 14px !important;
+  padding: 10px 12px;
   border-radius: 12px;
   color: #56756e;
-  background: rgba(126, 157, 150, 0.09);
-  font-size: 0.51rem;
-  line-height: 1.5;
+  background: rgba(126, 157, 150, 0.1);
 }
 
 .copy-feedback--fallback {
   color: var(--tea);
-  background: rgba(133, 105, 78, 0.075);
+  background: rgba(133, 105, 78, 0.08);
 }
 
 .copy-fallback {
-  width: 100%;
+  width: calc(100% - 28px);
   min-width: 0;
-  padding: 11px;
+  margin: 0 14px 14px;
+  padding: 12px;
   border: 1px solid rgba(49, 93, 130, 0.12);
   border-radius: 14px;
   color: var(--ink-muted);
-  background: rgba(251, 249, 244, 0.7);
+  background: rgba(251, 249, 244, 0.75);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.54rem;
+  font-size: 0.88rem;
   line-height: 1.55;
   resize: vertical;
-}
-
-.category-list {
-  display: grid;
-  gap: 7px;
-}
-
-.category-row {
-  display: grid;
-  gap: 8px;
-  padding: 12px 13px;
-  border: 1px solid rgba(49, 93, 130, 0.09);
-  border-radius: 18px;
-  background: rgba(251, 249, 244, 0.57);
-}
-
-.category-row__top {
-  display: grid;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  grid-template-columns: 29px minmax(0, 1fr) auto 34px;
-}
-
-.category-mark,
-.record-mark {
-  display: grid;
-  width: 29px;
-  height: 29px;
-  place-items: center;
-  border-radius: 10px;
-  font-family: var(--font-serif);
-  font-size: 0.57rem;
-  font-weight: 600;
-}
-
-.category-row__top strong {
-  overflow: hidden;
-  font-size: 0.62rem;
-  font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.category-row__top > span:nth-of-type(2) {
-  font-size: 0.59rem;
-  font-weight: 750;
-}
-
-.category-row__top small {
-  color: var(--ink-faint);
-  font-size: 0.5rem;
-  font-weight: 650;
-  text-align: right;
-}
-
-.category-track {
-  overflow: hidden;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(49, 93, 130, 0.075);
-}
-
-.category-track i {
-  display: block;
-  min-width: 3px;
-  height: 100%;
-  border-radius: inherit;
 }
 
 .empty-records {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 17px 15px;
+  gap: 13px;
+  padding: 19px 16px;
   border: 1px dashed rgba(49, 93, 130, 0.15);
   border-radius: 21px;
   background: rgba(251, 249, 244, 0.45);
@@ -957,38 +782,37 @@ onBeforeUnmount(() => {
 
 .empty-seal {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid rgba(133, 105, 78, 0.19);
   border-radius: 50%;
   color: var(--tea);
   font-family: var(--font-serif);
-  font-size: 0.66rem;
+  font-size: 0.9rem;
 }
 
 .empty-records strong {
-  font-size: 0.68rem;
+  font-size: 1rem;
   font-weight: 750;
 }
 
 .empty-records p {
-  max-width: 280px;
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: var(--ink-muted);
-  font-size: 0.56rem;
+  font-size: 0.9rem;
   line-height: 1.65;
 }
 
 .day-groups {
   display: grid;
-  gap: 14px;
+  gap: 20px;
 }
 
 .day-group {
   display: grid;
-  gap: 7px;
+  gap: 9px;
 }
 
 .day-heading {
@@ -1002,163 +826,151 @@ onBeforeUnmount(() => {
 .day-heading > div {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
 }
 
 .day-heading strong {
   font-family: var(--font-serif);
-  font-size: 0.74rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 650;
 }
 
 .day-heading span {
   color: var(--tea);
-  font-size: 0.49rem;
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
 .day-heading small {
   color: var(--ink-faint);
-  font-size: 0.52rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 750;
 }
 
 .day-records {
   overflow: hidden;
   border: 1px solid rgba(49, 93, 130, 0.09);
-  border-radius: 20px;
-  background: rgba(251, 249, 244, 0.56);
+  border-radius: 21px;
+  background: rgba(251, 249, 244, 0.58);
 }
 
 .expense-record + .expense-record {
-  border-top: 1px solid rgba(49, 93, 130, 0.07);
+  border-top: 1px solid rgba(49, 93, 130, 0.08);
 }
 
 .expense-record__main {
   display: grid;
   width: 100%;
   min-width: 0;
-  min-height: 61px;
+  min-height: 82px;
   align-items: center;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 10px;
+  padding: 13px 12px;
+  border: 0;
   color: inherit;
   background: transparent;
   text-align: left;
   cursor: pointer;
-  grid-template-columns: 31px minmax(0, 1fr) auto 15px;
-}
-
-.expense-record__main:active {
-  background: rgba(49, 93, 130, 0.045);
-}
-
-.record-mark {
-  width: 31px;
-  height: 31px;
+  grid-template-columns: 40px minmax(0, 1fr) auto 22px;
 }
 
 .record-copy {
   display: grid;
   min-width: 0;
-  gap: 2px;
+  gap: 5px;
 }
 
-.record-copy strong {
+.record-copy > strong {
+  display: -webkit-box;
   overflow: hidden;
-  font-size: 0.62rem;
-  font-weight: 750;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .record-meta {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--ink-faint);
-  font-size: 0.49rem;
-  font-weight: 600;
-}
-
-.record-meta > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .record-source {
   flex: 0 0 auto;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 999px;
-  font-size: 0.42rem;
-  font-weight: 750;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .record-source--baseline {
   color: var(--cobalt);
-  background: rgba(49, 93, 130, 0.075);
+  background: rgba(49, 93, 130, 0.08);
 }
 
 .record-source--local {
   color: var(--tea);
-  background: rgba(133, 105, 78, 0.08);
+  background: rgba(133, 105, 78, 0.09);
 }
 
 .record-amount {
-  font-size: 0.64rem;
-  font-weight: 750;
+  font-size: 1rem;
+  font-weight: 800;
   white-space: nowrap;
 }
 
 .record-chevron {
   color: var(--ink-faint);
-  font-size: 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 400;
   text-align: center;
+}
+
+.expense-record.is-expanded {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .record-detail {
   display: flex;
-  min-width: 0;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 12px 10px 51px;
+  padding: 0 14px 14px 62px;
 }
 
 .record-detail-copy {
   display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.record-detail-copy span {
-  overflow: hidden;
+  gap: 3px;
   color: var(--ink-faint);
-  font-size: 0.48rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .record-detail-copy small {
-  color: var(--ink-faint);
-  font-size: 0.44rem;
+  font-size: inherit;
 }
 
 .record-detail button {
+  min-height: 40px;
   flex: 0 0 auto;
-  padding: 5px 0;
-  color: #95614f;
-  background: transparent;
-  font-size: 0.51rem;
+  padding: 0 12px;
+  border: 1px solid rgba(166, 91, 67, 0.16);
+  border-radius: 12px;
+  color: #8e4d3b;
+  background: rgba(166, 91, 67, 0.06);
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .sheet-backdrop {
   position: fixed;
-  z-index: 120;
+  z-index: 90;
   inset: 0;
   display: flex;
   align-items: flex-end;
@@ -1196,14 +1008,20 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .sheet-heading h2 {
-  margin: 3px 0 0;
-  font-size: 1.7rem;
+  margin: 0;
+  font-size: 1.85rem;
   font-weight: 600;
   letter-spacing: -0.05em;
+}
+
+.sheet-heading p {
+  margin: 5px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
 }
 
 .sheet-close {
@@ -1223,17 +1041,17 @@ onBeforeUnmount(() => {
 
 .expense-form {
   display: grid;
-  gap: 13px;
-  margin-top: 15px;
+  gap: 14px;
+  margin-top: 17px;
 }
 
 .amount-label,
 .category-picker legend,
 .form-fields label > span {
-  color: var(--ink-faint);
-  font-size: 0.51rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
 }
 
 .amount-field {
@@ -1248,7 +1066,7 @@ onBeforeUnmount(() => {
 .amount-field span {
   color: var(--cobalt);
   font-family: var(--font-serif);
-  font-size: 1.45rem;
+  font-size: 1.55rem;
 }
 
 .amount-field input {
@@ -1260,7 +1078,7 @@ onBeforeUnmount(() => {
   color: var(--cobalt-deep);
   background: transparent;
   font-family: var(--font-serif);
-  font-size: 2.6rem;
+  font-size: 2.75rem;
   font-weight: 600;
   letter-spacing: -0.055em;
   line-height: 1.15;
@@ -1273,7 +1091,8 @@ onBeforeUnmount(() => {
 .field-help {
   margin: -7px 1px 0;
   color: var(--ink-faint);
-  font-size: 0.48rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .category-picker {
@@ -1284,22 +1103,22 @@ onBeforeUnmount(() => {
 }
 
 .category-picker legend {
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .category-grid {
   display: grid;
-  gap: 7px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .category-choice {
   display: flex;
   min-width: 0;
-  min-height: 49px;
+  min-height: 52px;
   align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
+  gap: 9px;
+  padding: 8px 10px;
   border: 1px solid rgba(49, 93, 130, 0.09);
   border-radius: 15px;
   color: var(--ink-muted);
@@ -1310,20 +1129,20 @@ onBeforeUnmount(() => {
 
 .category-choice span {
   display: grid;
-  width: 27px;
-  height: 27px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--category-color);
   background: var(--category-soft);
   font-family: var(--font-serif);
-  font-size: 0.54rem;
+  font-size: 0.82rem;
 }
 
 .category-choice strong {
   overflow: hidden;
-  font-size: 0.58rem;
+  font-size: 0.9rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1338,20 +1157,20 @@ onBeforeUnmount(() => {
 
 .form-fields {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .form-fields label {
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
 .form-fields select,
 .form-fields input {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 48px;
+  padding: 0 13px;
   border: 1px solid rgba(49, 93, 130, 0.1);
   border-radius: 13px;
   outline: 0;
@@ -1366,22 +1185,22 @@ onBeforeUnmount(() => {
 
 .form-error {
   margin: 0;
-  padding: 9px 11px;
-  border-radius: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
   color: #8e4d3b;
   background: rgba(166, 91, 67, 0.075);
-  font-size: 0.55rem;
+  font-size: 0.88rem;
   line-height: 1.55;
 }
 
 .save-expense-button {
-  min-height: 52px;
-  margin-top: 1px;
+  min-height: 54px;
+  margin-top: 2px;
   border-radius: 17px;
   color: #f8f5ed;
   background: var(--cobalt-deep);
   box-shadow: 0 10px 24px rgba(36, 71, 98, 0.18);
-  font-size: 0.68rem;
+  font-size: 1rem;
   font-weight: 750;
   cursor: pointer;
 }
@@ -1410,39 +1229,27 @@ onBeforeUnmount(() => {
   transform: translateY(100%);
 }
 
-@media (min-width: 440px) {
-  .form-fields {
-    grid-template-columns: 0.85fr 1.15fr;
-  }
-}
-
 @media (max-width: 360px) {
   .expenses-heading {
-    align-items: flex-start;
-    flex-direction: column;
+    display: grid;
   }
 
   .add-expense-button {
-    min-height: 42px;
+    width: 100%;
   }
 
-  .summary-chart {
-    gap: 12px;
-    grid-template-columns: 102px minmax(0, 1fr);
+  .expense-record__main {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
   }
 
-  .donut {
-    width: 102px;
-    height: 102px;
-    padding: 15px;
-  }
-
-  .category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .record-chevron {
+    display: none;
   }
 
   .record-detail {
-    padding-left: 12px;
+    align-items: flex-start;
+    padding-left: 14px;
+    flex-direction: column;
   }
 }
 </style>

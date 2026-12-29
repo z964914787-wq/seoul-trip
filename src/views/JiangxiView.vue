@@ -6,11 +6,9 @@ const route = useRoute()
 const router = useRouter()
 
 const tabs = [
-  { name: 'jiangxi-overview', label: '概览', index: '01', to: '/jiangxi' },
-  { name: 'jiangxi-route', label: '路线', index: '02', to: '/jiangxi/route' },
-  { name: 'jiangxi-itinerary', label: '三日行程', index: '03', to: '/jiangxi/itinerary' },
-  { name: 'jiangxi-prep', label: '行前准备', index: '04', to: '/jiangxi/prep' },
-  { name: 'jiangxi-expenses', label: '花费', index: '05', to: '/jiangxi/expenses' },
+  { name: 'jiangxi-itinerary', label: '行程', to: '/jiangxi' },
+  { name: 'jiangxi-prep', label: '准备', to: '/jiangxi/prep' },
+  { name: 'jiangxi-expenses', label: '花费', to: '/jiangxi/expenses' },
 ]
 
 function isActive(name: string) {
@@ -29,7 +27,7 @@ function isActive(name: string) {
 
       <div class="plan-header-copy">
         <strong>南昌 · 景德镇</strong>
-        <small>OUR JIANGXI JOURNEY</small>
+        <small>2027.01.01—01.03</small>
       </div>
 
       <CoupleMark compact />
@@ -45,8 +43,7 @@ function isActive(name: string) {
           :class="{ 'is-active': isActive(tab.name) }"
           :aria-current="isActive(tab.name) ? 'page' : undefined"
         >
-          <small>{{ tab.index }}</small>
-          <span>{{ tab.label }}</span>
+          {{ tab.label }}
         </RouterLink>
       </nav>
     </div>
@@ -71,7 +68,7 @@ function isActive(name: string) {
   display: grid;
   align-items: center;
   gap: 12px;
-  padding: calc(var(--safe-top) + 14px) var(--page-gutter) 10px;
+  padding: calc(var(--safe-top) + 14px) var(--page-gutter) 12px;
   grid-template-columns: 44px minmax(0, 1fr) auto;
 }
 
@@ -83,7 +80,7 @@ function isActive(name: string) {
   border: 1px solid var(--hairline);
   border-radius: 50%;
   color: var(--cobalt);
-  background: rgba(255, 255, 255, 0.54);
+  background: rgba(255, 255, 255, 0.58);
   cursor: pointer;
 }
 
@@ -99,28 +96,28 @@ function isActive(name: string) {
 .plan-header-copy {
   display: grid;
   justify-items: center;
-  gap: 1px;
+  gap: 2px;
 }
 
 .plan-header-copy strong {
   font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-size: 1.08rem;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .plan-header-copy small {
-  color: var(--ink-faint);
-  font-size: 0.43rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .space-nav-wrap {
   position: sticky;
   z-index: 20;
   top: calc(var(--safe-top) + 8px);
-  padding: 3px var(--page-gutter) 7px;
+  padding: 2px var(--page-gutter) 8px;
 }
 
 .space-nav {
@@ -128,12 +125,12 @@ function isActive(name: string) {
   gap: 4px;
   padding: 5px;
   border: 1px solid rgba(49, 93, 130, 0.12);
-  border-radius: 21px;
-  background: rgba(247, 244, 236, 0.88);
+  border-radius: 22px;
+  background: rgba(247, 244, 236, 0.9);
   box-shadow:
     0 9px 28px rgba(45, 58, 51, 0.07),
     inset 0 0 0 1px rgba(255, 255, 255, 0.42);
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   backdrop-filter: blur(20px) saturate(150%);
   -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
@@ -141,12 +138,13 @@ function isActive(name: string) {
 .space-tab {
   display: grid;
   min-width: 0;
-  min-height: 45px;
-  align-content: center;
-  justify-items: center;
-  gap: 1px;
-  border-radius: 16px;
+  min-height: 46px;
+  place-items: center;
+  border-radius: 17px;
   color: var(--ink-muted);
+  font-size: 0.88rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
   transition:
     color 160ms ease,
     background-color 160ms ease,
@@ -158,47 +156,15 @@ function isActive(name: string) {
   transform: scale(0.97);
 }
 
-.space-tab small {
-  color: var(--ink-faint);
-  font-family: var(--font-serif);
-  font-size: 0.44rem;
-  font-style: italic;
-  line-height: 1;
-}
-
-.space-tab span {
-  overflow: hidden;
-  max-width: 100%;
-  font-size: 0.63rem;
-  font-weight: 700;
-  letter-spacing: 0.015em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .space-tab.is-active {
   color: var(--cobalt-deep);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   box-shadow:
     0 5px 15px rgba(49, 93, 130, 0.08),
     inset 0 0 0 1px rgba(49, 93, 130, 0.07);
 }
 
-.space-tab.is-active small {
-  color: var(--cobalt);
-}
-
 .jiangxi-content {
-  padding: 9px var(--page-gutter) 10px;
-}
-
-@media (max-width: 360px) {
-  .space-nav-wrap {
-    padding-inline: 14px;
-  }
-
-  .space-tab span {
-    font-size: 0.59rem;
-  }
+  padding: 10px var(--page-gutter) 10px;
 }
 </style>
