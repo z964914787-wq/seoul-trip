@@ -4,9 +4,9 @@ import { jiangxiItineraryDays } from '../../data/jiangxi'
 import { amapModeLabels, amapNavigationUrl, handleAmapNavigationClick } from '../../utils/amap'
 
 const daySummaries: Record<string, string> = {
-  '01.01': '省博 · 摩天轮 · 蛤蟆街晚餐',
+  '01.01': '省博 · 摩天轮/青花瓷二选一 · 蛤蟆街',
   '01.02': '滕王阁 · 万寿宫 · 八一广场',
-  '01.03': '景德镇一日 · 晚上返深',
+  '01.03': '陶瓷博物馆 · 陶阳里 · 晚上返深',
 }
 
 </script>

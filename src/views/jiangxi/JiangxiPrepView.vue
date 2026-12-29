@@ -13,18 +13,28 @@ const readyItems = [
     detail: '如家派柏·云酒店，连住不换房',
   },
   {
-    title: '1 月 3 日车票',
-    meta: '当天往返',
-    detail: '07:08 去景德镇 · 18:56 返程',
+    title: '1 月 3 日去程',
+    meta: '07:08',
+    detail: '南昌东 → 景德镇北，二等座已出票',
+  },
+  {
+    title: '1 月 3 日返程',
+    meta: '分段票',
+    detail: '18:56 至鄱阳，补票续乘深圳北',
+  },
+  {
+    title: '中国陶瓷博物馆',
+    meta: '已预约',
+    detail: '1 月 3 日上午，预约已经完成',
   },
   {
     title: '行李寄存',
-    meta: '存知己',
-    detail: '景德镇北站 · ¥10/天 · 已预约',
+    meta: '已确认',
+    detail: '景德镇北南广场 B1 · 快乐出行平价便利店',
   },
 ]
 
-const focusTodoIds = ['return-train-details', 'return-extension', 'early-transfer', 'luggage-location']
+const focusTodoIds = ['return-train-details', 'return-extension', 'early-transfer', 'jingdezhen-day3']
 const focusTodos = focusTodoIds
   .map((id) => jiangxiTodos.find((todo) => todo.id === id))
   .filter((todo) => todo !== undefined)
@@ -36,13 +46,13 @@ const otherTodos = jiangxiTodos.filter((todo) => !focusTodoIds.includes(todo.id)
     <header class="prep-hero">
       <p>出发前只看重点</p>
       <h1 id="prep-title" class="jiangxi-serif">准备清单</h1>
-      <span>已经订好的不用反复看。现在只处理 4 件事。</span>
+      <span>已经订好的不用反复看。现在只处理 {{ focusTodos.length }} 件事。</span>
     </header>
 
     <section class="ready-card" aria-labelledby="ready-title">
       <header class="section-head">
         <h2 id="ready-title" class="jiangxi-serif">已经搞定</h2>
-        <span>4 项</span>
+        <span>{{ readyItems.length }} 项</span>
       </header>
 
       <div class="ready-list">
@@ -63,7 +73,7 @@ const otherTodos = jiangxiTodos.filter((todo) => !focusTodoIds.includes(todo.id)
           <p>按优先级</p>
           <h2 id="focus-title" class="jiangxi-serif">现在要处理</h2>
         </div>
-        <span>4 项</span>
+        <span>{{ focusTodos.length }} 项</span>
       </header>
 
       <div class="focus-list">

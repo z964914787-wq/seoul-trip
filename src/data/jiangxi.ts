@@ -138,7 +138,8 @@ export const jiangxiRouteStops: RouteStop[] = [
     points: [
       '去程 T698 · 08:35 → 12:15 · 二等座',
       '如家派柏·云酒店 · 2 晚 ¥362',
-      '01.01—02 南昌市区游玩',
+      '01.01 省博后，摩天轮 / 青花瓷二选一',
+      '01.02 滕王阁、万寿宫、八一广场一线',
       '01.03 早 南昌东 → 景德镇北',
     ],
   },
@@ -148,27 +149,26 @@ export const jiangxiRouteStops: RouteStop[] = [
     range: '01.03 一日往返',
     kicker: '第二站 · 瓷器与茶香',
     summary:
-      '1 月 3 日 07:08 从南昌东出发，07:50 到景德镇北；行李已约存知己，18:56 坐车返深，需在车上补票续乘至深圳北。',
+      '1 月 3 日 07:08 从南昌东出发，07:50 到景德镇北；寄存行李后去中国陶瓷博物馆、回家吃饭和陶阳里，18:56 返程并在鄱阳后续乘深圳北。',
     glyph: '瓷',
     status: 'pending',
-    statusLabel: '车票已购 · 返程需补票',
+    statusLabel: '主线已定 · 返程需补票',
     points: [
       '南昌东 07:08 → 景德镇北 07:50 · ¥52 / 人',
-      '存知己寄存已预约 · ¥10 / 天',
-      '景德镇北 18:56 → 鄱阳 · 二等座 ¥37 / 人',
-      '到鄱阳后补票续乘 · 无座并听从列车员安排',
-      '目标深圳北下车 · 到站时刻待回填',
+      '中国陶瓷博物馆 · 已预约',
+      '快乐出行平价便利店 · 景德镇北南广场 B1',
+      '中国陶瓷博物馆 → 回家吃饭 → 陶阳里',
+      '景德镇北 18:56 → 鄱阳 → 补票无座续乘深圳北',
     ],
   },
 ]
-
 export const jiangxiItineraryDays: ItineraryDay[] = [
   {
     date: '01.01',
     weekday: '周五',
     kicker: '南昌',
     title: '从深圳到南昌',
-    note: '到达后先放行李；午餐和晚餐都以蛤蟆街（豫章后街）为锚点，下午去省博和赣江边拍机位。',
+    note: '到达后先放行李，午餐后去省博；下午在摩天轮和青花瓷建筑中二选一，再去蛤蟆街晚餐。',
     tone: 'arrival',
     stops: [
       {
@@ -210,19 +210,11 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
         ],
       },
       {
-        time: '13:50',
-        duration: '约 40 分钟',
-        name: '池漾甜汤',
-        transport: '酒店 → 最近门店',
-        note: '只有顺路才去；午餐吃太饱或排队太久，就直接去省博。',
-        photoSpots: [],
-      },
-      {
         time: '14:40',
         duration: '约 1 小时 40 分',
-        name: '江西省博物馆',
-        transport: '建议打车，预留安检时间',
-        note: '已预约 1 月 1 日下午场；先看 3F 的 5-6 号厅，再去 4F 10 号厅看追梦，最后逛 1F 文创。',
+        name: '江西省博物馆 · 已预约下午场',
+        transport: '蛤蟆街 → 省博，地铁优先，预留安检时间',
+        note: '按预约时段入馆；先看 3F 的 5—6 号厅，再去 4F 10 号厅，最后逛 1F 文创。',
         map: {
           coordinate: '115.8818166,28.7059124',
           label: '江西省博物馆',
@@ -234,10 +226,10 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
       },
       {
         time: '16:30',
-        duration: '约 45 分钟',
-        name: '南昌之星摩天轮广场',
+        duration: '约 1 小时 20 分',
+        name: '摩天轮广场 · 二选一 A',
         transport: '省博 → 摩天轮广场，地铁优先',
-        note: '拍摩天轮外观和两人合照，不把排队乘坐列入必做。',
+        note: '和青花瓷建筑只选一个，按当天体力决定；不排队乘坐摩天轮。',
         map: {
           coordinate: '115.8507620,28.6560796',
           label: '南昌之星摩天轮',
@@ -254,17 +246,17 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
         ],
       },
       {
-        time: '17:20',
-        duration: '约 40 分钟',
-        name: '南昌西站旁 · 青花瓷建筑',
-        transport: '摩天轮广场 → 国博站附近，地铁优先',
-        note: '拍蓝白纹样和建筑弧面，不安排进馆。',
+        time: '备选',
+        duration: '与摩天轮择一',
+        name: '青花瓷建筑 · 二选一 B',
+        transport: '省博 → 国博站附近，地铁优先',
+        note: '如果选这里，拍完直接去蛤蟆街，不再折返摩天轮。',
         map: {
           coordinate: '115.7960363,28.6042967',
           label: '南昌绿地国际博览中心',
           shortLabel: '青花瓷',
           mode: 'bus',
-          overview: true,
+          overview: false,
         },
         photoSpots: [
           {
@@ -277,9 +269,9 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
       {
         time: '18:10',
         duration: '约 30-40 分钟',
-        name: '国博站 → 蛤蟆街（豫章后街）',
-        transport: '地铁回老城，必要时打车',
-        note: '晚餐仍回蛤蟆街吃，不把晚饭留在酒店附近。',
+        name: '前往蛤蟆街 · 晚餐',
+        transport: '从选定的机位回老城，地铁优先',
+        note: '秋水广场喷泉当前按暂停开放处理，不把喷泉塞进路线；直接去蛤蟆街。',
         map: {
           coordinate: '115.8883262,28.6855510',
           label: '蛤蟆街（豫章后街）',
@@ -287,8 +279,7 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
           mode: 'bus',
         },
         photoSpots: [],
-      },
-      {
+      },      {
         time: '19:00',
         duration: '约 1 小时 30 分',
         name: '蛤蟆街 · 晚餐',
@@ -587,8 +578,8 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
     date: '01.03',
     weekday: '周日',
     kicker: '景德镇',
-    title: '景德镇一日，晚上返深',
-    note: '早班车去景德镇，行李已约存知己；傍晚取行李后坐 18:56 的车，补票续乘回深圳。',
+    title: '博物馆、陶阳里，晚上返深',
+    note: '到站先寄存，再按中国陶瓷博物馆 → 回家吃饭 → 陶阳里走；17:25 左右回站，返程补票续乘深圳北。',
     tone: 'return',
     stops: [
       {
@@ -606,31 +597,85 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
         photoSpots: [],
       },
       {
-        time: '08:10',
+        time: '08:05',
         duration: '约 20 分钟',
-        name: '寄存行李 · 轻装出发',
-        note: '存知己已预约，¥10 / 天；1 月 2 日 23:59 前可免费取消。',
+        name: '快乐出行平价便利店 · 寄存行李',
+        transport: '景德镇北站南广场，距南进 / 出站口约 50 米',
+        note: '南广场地下一层公交站台旁；¥10 / 天，已预约。',
+        map: {
+          coordinate: '117.2404695,29.3391915',
+          label: '景德镇北站南广场',
+          shortLabel: '寄存',
+          mode: 'walk',
+          overview: false,
+        },
         photoSpots: [],
       },
       {
         time: '08:30',
-        duration: '约 8 小时',
-        name: '景德镇一日',
-        note: '以瓷器和街区为主，控制移动范围，下午预留回站时间。',
+        duration: '约 30 分钟',
+        name: '早餐 · 景德镇北附近',
+        note: '早餐地点待定，优先车站附近简单吃，08:55 前打车去博物馆。',
+        photoSpots: [],
+      },
+      {
+        time: '09:00',
+        duration: '约 2 小时 30 分',
+        name: '中国陶瓷博物馆',
+        transport: '早餐后打车前往，预留约 20 分钟车程',
+        note: '1 月 3 日上午已预约；按预约时段入馆，不再单独安排确认。',
         map: {
-          coordinate: '117.2400225,29.2966900',
-          label: '陶溪川文创街区',
-          shortLabel: '陶溪川',
+          coordinate: '117.175771,29.293458',
+          label: '中国陶瓷博物馆',
+          shortLabel: '陶瓷博物馆',
           mode: 'bus',
           overview: true,
         },
         photoSpots: [],
       },
       {
-        time: '17:50',
-        duration: '约 40 分钟',
-        name: '回景德镇北 · 取行李',
-        note: '18:56 发车，提前回存知己取件、安检和进站。',
+        time: '11:50',
+        duration: '约 1 小时 10 分',
+        name: '回家吃饭（豪德店）· 午餐',
+        transport: '中国陶瓷博物馆打车前往',
+        note: '暂按豪德店安排；出发前再确认具体门店，吃完去陶阳里。',
+        map: {
+          coordinate: '117.183565,29.271716',
+          label: '回家吃饭（豪德店）',
+          shortLabel: '午餐',
+          mode: 'bus',
+          overview: false,
+        },
+        photoSpots: [],
+      },
+      {
+        time: '13:20',
+        duration: '约 3 小时 20 分',
+        name: '陶阳里御窑景区',
+        transport: '午餐后打车前往，控制在景区周边活动',
+        note: '以陶阳里街区为主；御窑博物馆是否入内，按当天开放、预约和体力决定。',
+        map: {
+          coordinate: '117.206000,29.295292',
+          label: '陶阳里御窑景区',
+          shortLabel: '陶阳里',
+          mode: 'bus',
+          overview: true,
+        },
+        photoSpots: [],
+      },
+      {
+        time: '16:45',
+        duration: '约 45 分钟',
+        name: '晚餐机动 · 陶阳里附近或车站',
+        transport: '若在附近吃，17:10 前结束；否则 17:00 直接回站',
+        note: '晚餐地点待定，以赶上 18:56 发车为第一优先。',
+        photoSpots: [],
+      },
+      {
+        time: '17:25',
+        duration: '约 1 小时 20 分',
+        name: '回景德镇北 · 取行李、晚餐、进站',
+        note: '先回南广场便利店取行李；时间充足就在车站附近吃，18:35 前完成安检。',
         map: {
           coordinate: '117.2404695,29.3391915',
           label: '景德镇北站',
@@ -644,7 +689,7 @@ export const jiangxiItineraryDays: ItineraryDay[] = [
         time: '18:56',
         duration: '补票续乘',
         name: '景德镇北 → 鄱阳 → 深圳北',
-        note: '已购至鄱阳的二等座票；过鄱阳前主动找列车员补票，后续无座，是否可续乘以列车现场安排为准。',
+        note: '已购至鄱阳，鄱阳后无座；上车后尽早找列车员补票续乘深圳北，服从现场安排。',
         photoSpots: [],
       },
     ],
@@ -656,12 +701,12 @@ export const transferDecision = {
   kicker: '三日路线已定',
   marker: '定',
   summary:
-    '1 月 1 日、2 日都在南昌，酒店两晚不换；1 月 3 日早班高铁去景德镇，存知己已预约，晚上持短途票补票续乘返深。',
+    '1 月 1 日、2 日都在南昌，酒店两晚不换；1 月 3 日早班高铁去景德镇，走陶瓷博物馆、陶阳里主线，晚上持短途票补票续乘返深。',
   choice: {
     label: '01.03',
     title: '早去景德镇，补票续乘返深',
     note:
-      '07:08 南昌东出发，07:50 到景德镇北；18:56 从景德镇北返深。已购至鄱阳，需在车上补票并听从列车员安排。',
+      '07:08 南昌东出发，07:50 到景德镇北；09:00 中国陶瓷博物馆，午后陶阳里，18:56 返程。已购至鄱阳，需在车上补票并听从列车员安排。',
   },
   todoTitle: '返程补票关键提醒',
   todo:
@@ -672,58 +717,44 @@ export const jiangxiTodos: TodoItem[] = [
   {
     id: 'return-train-details',
     priority: 'P0',
-    title: '确认返程票与完整时刻',
+    title: '补记返程完整时刻',
     detail:
-      '补齐 18:56 的车次号、鄱阳到站和深圳北预计到达时间；同时确认两人的票面和席位，目前只明确看到 05 车 04B。',
+      '补齐 18:56 的车次号、鄱阳到站和深圳北预计到达时间；两人鄱阳后按无座续乘。',
   },
   {
     id: 'return-extension',
     priority: 'P0',
     title: '上车办理补票续乘',
     detail:
-      '座位权益到鄱阳为止。上车后尽早找列车员补到深圳北，是否可续乘以现场超员管控为准。',
+      '票面权益到鄱阳为止。上车后尽早找列车员补到深圳北，后续无座并服从现场安排。',
   },
   {
     id: 'early-transfer',
     priority: 'P1',
-    title: '预约南昌东清晨用车',
+    title: '确认南昌东清晨用车',
     detail:
       '1 月 3 日 07:08 发车，建议 05:45—05:55 从酒店上车；提前一天确认网约车。',
   },
   {
-    id: 'luggage-location',
+    id: 'jingdezhen-day3',
     priority: 'P1',
-    title: '补全存知己寄存信息',
+    title: '收口第三天餐饮与车程',
     detail:
-      '记下景德镇北站具体存取位置、营业时间和最晚取件时间；¥10/天是否已支付也需确认。',
+      '确认早餐、晚餐和回家吃饭具体门店，并估算博物馆、陶阳里到车站的车程；17:25 左右回站。',
   },
   {
-    id: 'museum-entry',
-    priority: 'P2',
-    title: '江西省博物馆入馆',
+    id: 'taoyangli-scope',
+    priority: 'P1',
+    title: '确认陶阳里游玩范围',
     detail:
-      '1 月 1 日下午场已预约；出发前补记具体时段，带好身份证，并按预约时间提前到馆。',
-  },
-  {
-    id: 'nanchang-photo-access',
-    priority: 'P2',
-    title: '滕王阁 7F 机位进入条件',
-    detail:
-      '核实希江悦酒店全名、门牌和非住客上楼规则；不能进入时改用滕王阁北园机位。',
+      '确认是否进入御窑博物馆、门票或预约要求，以及最晚入园时间，避免压缩返程缓冲。',
   },
   {
     id: 'nanchang-day1',
     priority: 'P2',
-    title: '南昌第一天地点核实',
+    title: '复核秋水广场喷泉状态',
     detail:
-      '确认池漾甜汤最近门店和营业时间、摩天轮广场入口、青花瓷建筑官方名称与开放范围，以及国博站到建筑的步行路线。',
-  },
-  {
-    id: 'jingdezhen-plan',
-    priority: 'P2',
-    title: '细化景德镇一日范围',
-    detail:
-      '围绕瓷器、陶溪川或博物馆选一个主方向，控制移动距离，确保能按时回景德镇北取行李并返深。',
+      '当前公告按暂停开放处理；出发前复核是否恢复。摩天轮和青花瓷建筑仍按现场二选一。',
   },
   {
     id: 'weather',
@@ -735,15 +766,15 @@ export const jiangxiTodos: TodoItem[] = [
   {
     id: 'budget-food',
     priority: 'P2',
-    title: '预算与餐饮',
+    title: '预算与返程补票',
     detail:
-      '确定两人总预算和想吃的当地食物；餐厅可以临近出发再补，不把行程排得过满。',
+      '返程补票发生后再记实际差额；三天餐饮和购物保留弹性，不提前写成已支付。',
   },
   {
     id: 'backup',
     priority: 'P2',
     title: '延误与退改预案',
     detail:
-      '保留车次延误、临时改签和酒店退改的备用方案；返程当天预留取行李和进站时间。',
+      '保留早班车误车、陶阳里超时和返程晚点的备用方案，返程当天始终预留取行李与进站时间。',
   },
 ]
